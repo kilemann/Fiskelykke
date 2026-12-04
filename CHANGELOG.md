@@ -1,5 +1,8 @@
 # Endringslogg – Fiskelykke
 
+## [0.2.2] – 2026-12-04
+- Fiskemerkene vises fra zoom 14 (før 12). Under det vises prikker.
+
 ## [0.2.1] – 2026-12-04
 - Versjonsnummer i lenkene til skript og stilark (`?v=…`), så nettleseren ikke viser gammel kode etter en oppdatering.
 

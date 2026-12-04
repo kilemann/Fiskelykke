@@ -1,14 +1,14 @@
-import { VERSION } from './version.js?v=0.2.1';
+import { VERSION } from './version.js?v=0.2.2';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann,
-} from './data.js?v=0.2.1';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.2.1';
+} from './data.js?v=0.2.2';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.2.2';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
 const TOPO = 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png';
-const PRIKK_ZOOM = 12; // under dette: prikker. Fra dette: fiskemerke med antall arter
+const PRIKK_ZOOM = 14; // under dette: prikker. Fra dette: fiskemerke med antall arter
 
 $('version').textContent = 'v' + VERSION;
 $('versionTop').textContent = 'v' + VERSION;
