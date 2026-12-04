@@ -1,5 +1,5 @@
 // Skriving til repoet via GitHub-API-et (bare for eieren, med egen nøkkel på telefonen).
-import { tilBase64, fraBase64 } from './data.js?v=0.2.2';
+import { tilBase64, fraBase64 } from './data.js?v=0.2.3';
 
 export const REPO = 'kilemann/Fiskelykke';
 const API = `https://api.github.com/repos/${REPO}/contents/`;

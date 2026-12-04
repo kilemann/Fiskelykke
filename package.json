@@ -1,6 +1,6 @@
 {
   "name": "fiskelykke",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Fiskelykke – fiskevann rundt Kristiansand med fiskearter, iNatur-lenker og notater",
   "type": "module",
   "private": true,

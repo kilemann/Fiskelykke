@@ -1,5 +1,8 @@
 # Endringslogg – Fiskelykke
 
+## [0.2.3] – 2026-12-04
+- Posisjonsknappen er flyttet opp over zoomknappene (+/−), som den dekket.
+
 ## [0.2.2] – 2026-12-04
 - Fiskemerkene vises fra zoom 14 (før 12). Under det vises prikker.
 

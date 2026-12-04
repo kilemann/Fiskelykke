@@ -50,7 +50,8 @@ button { cursor: pointer; }
 .leaflet-control-attribution { font-size: 10px; }
 .leaflet-tooltip.vann-tip { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: none; font-weight: 600; }
 .leaflet-tooltip.vann-tip::before { display: none; }
-.kart-verktoy { position: fixed; right: 12px; bottom: calc(40px + var(--safe-b)); z-index: 900; display: flex; flex-direction: column; gap: 8px; }
+/* Over zoomknappene (+/−) og kildeteksten nede til høyre */
+.kart-verktoy { position: fixed; right: 6px; bottom: calc(108px + var(--safe-b)); z-index: 900; display: flex; flex-direction: column; gap: 8px; }
 .fab { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .fab.aktiv { color: var(--accent); border-color: var(--accent); }
 .status { position: fixed; left: 50%; top: calc(var(--top-h) + 10px); transform: translateX(-50%); z-index: 900; margin: 0;
