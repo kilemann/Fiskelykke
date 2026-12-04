@@ -1,0 +1,11 @@
+{
+  "name": "fiskelykke",
+  "version": "0.1.0",
+  "description": "Fiskelykke – fiskevann rundt Kristiansand med fiskearter, iNatur-lenker og notater",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js && python3 -m unittest discover -s tests -p 'test_*.py'"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,277 @@
+import { VERSION } from './version.js';
+import {
+  esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
+  notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom,
+} from './data.js';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js';
+
+const $ = (id) => document.getElementById(id);
+const NOKKEL = 'fiskelykke.nokkel';
+const TOPO = 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png';
+const PRIKK_ZOOM = 12; // under dette vises vann med funn/notat som prikker
+
+$('version').textContent = 'v' + VERSION;
+$('versionTop').textContent = 'v' + VERSION;
+
+const tilstand = { vann: [], meta: null, notater: [], lenker: {}, valgt: null, art: '', sok: '', bareNotater: false };
+
+function lesNokkel() { try { return localStorage.getItem(NOKKEL) || ''; } catch { return ''; } }
+function settNokkel(v) { try { v ? localStorage.setItem(NOKKEL, v) : localStorage.removeItem(NOKKEL); } catch { /* privat modus */ } }
+const erEier = () => !!lesNokkel();
+
+/* ---------- Kart ---------- */
+const kart = L.map('kart', { preferCanvas: true, zoomControl: false, minZoom: 8, maxZoom: 17 }).setView([58.17, 7.95], 10);
+L.control.zoom({ position: 'bottomright' }).addTo(kart);
+L.tileLayer(TOPO, { maxZoom: 17, attribution: '© <a href="https://www.kartverket.no/">Kartverket</a> · NVE · GBIF/Artskart' }).addTo(kart);
+const flater = L.layerGroup().addTo(kart);
+const prikker = L.layerGroup().addTo(kart);
+const lagPerId = new Map();
+
+function stil(p, valgt) {
+  const harFisk = (p.arter || []).length > 0;
+  const harNotat = tilstand.notater.some((n) => String(n.vann) === String(p.id));
+  return {
+    color: valgt ? '#5FD3A6' : harNotat ? '#FFC857' : harFisk ? '#1d6fa5' : '#6d8790',
+    weight: valgt ? 3.5 : harNotat ? 2.5 : 1,
+    fillColor: harFisk ? '#3BA4E0' : '#8FA9B3',
+    fillOpacity: harFisk ? 0.55 : 0.3,
+  };
+}
+
+function tegn() {
+  flater.clearLayers(); prikker.clearLayers(); lagPerId.clear();
+  const synlige = filtrer(tilstand.vann, tilstand);
+  const notatIds = new Set(tilstand.notater.map((n) => String(n.vann)));
+  for (const f of synlige) {
+    const p = f.properties;
+    const lag = L.geoJSON(f, { style: () => stil(p, tilstand.valgt === p.id) })
+      .on('click', () => velg(p.id, false));
+    if (p.navn) lag.bindTooltip(esc(p.navn), { className: 'vann-tip', sticky: true, direction: 'top' });
+    flater.addLayer(lag);
+    lagPerId.set(p.id, lag);
+    if ((p.arter || []).length || notatIds.has(String(p.id))) {
+      const [[y0, x0], [y1, x1]] = bboxForGeom(f.geometry);
+      const har = notatIds.has(String(p.id));
+      L.circleMarker([(y0 + y1) / 2, (x0 + x1) / 2], {
+        radius: har ? 5 : 4, weight: har ? 2 : 1, color: har ? '#FFC857' : '#0e3b57', fillColor: '#3BA4E0', fillOpacity: 0.9,
+      }).on('click', () => velg(p.id, true)).addTo(prikker);
+    }
+  }
+  oppdaterPrikker();
+  const n = synlige.length;
+  $('status').textContent = tilstand.art || tilstand.sok || tilstand.bareNotater ? `${n} vann` : '';
+}
+
+function oppdaterPrikker() {
+  if (kart.getZoom() < PRIKK_ZOOM) { if (!kart.hasLayer(prikker)) kart.addLayer(prikker); } else kart.removeLayer(prikker);
+}
+kart.on('zoomend', oppdaterPrikker);
+
+/* ---------- Valgt vann ---------- */
+function finn(id) { return tilstand.vann.find((f) => String(f.properties.id) === String(id)); }
+
+function velg(id, zoom) {
+  const f = finn(id);
+  if (!f) return;
+  const forrige = tilstand.valgt;
+  tilstand.valgt = f.properties.id;
+  for (const i of [forrige, tilstand.valgt]) {
+    const lag = lagPerId.get(i), ff = finn(i);
+    if (lag && ff) lag.setStyle(stil(ff.properties, i === tilstand.valgt));
+  }
+  if (zoom) kart.fitBounds(bboxForGeom(f.geometry), { maxZoom: 14, padding: [40, 40] });
+  history.replaceState(null, '', '#vann=' + f.properties.id);
+  visArk(f.properties);
+}
+
+function lukkArk() {
+  const id = tilstand.valgt;
+  tilstand.valgt = null;
+  const lag = lagPerId.get(id), f = finn(id);
+  if (lag && f) lag.setStyle(stil(f.properties, false));
+  $('ark').hidden = true;
+  history.replaceState(null, '', location.pathname);
+}
+$('arkLukk').addEventListener('click', lukkArk);
+
+function visArk(p) {
+  $('ark').hidden = false;
+  $('arkNavn').textContent = vannNavn(p);
+  $('arkFakta').textContent = [p.kommune, p.hoyde != null ? `${p.hoyde} moh.` : null, arealTekst(p.areal)].filter(Boolean).join(' · ');
+
+  const arter = p.arter || [];
+  $('arkArter').innerHTML = arter.length
+    ? arter.map((a) => `<li><b>${esc(a.art)}</b><span>${funnTekst(a.n)} · ${esc(aarSpenn(a.fra, a.til))}</span></li>`).join('')
+    : '<li class="ingen">Ingen fiskefunn registrert. Det betyr ikke at vannet er fisketomt, bare at ingen har rapportert fisk herfra.</li>';
+  const kilder = (p.kilder || []).map((k) => tilstand.meta?.kilder?.[k]).filter(Boolean);
+  $('arkKilder').textContent = kilder.length ? 'Kilder: ' + kilder.join('; ') : '';
+
+  const ink = inaturLenke(p, tilstand.lenker);
+  const a = $('arkInatur');
+  a.href = ink.url;
+  a.textContent = ink.egen ? 'Fiskekort på iNatur ↗' : 'Søk etter fiskekort på iNatur ↗';
+  a.classList.toggle('sok', !ink.egen);
+  $('inaturUrl').value = ink.egen ? ink.url : '';
+  $('inaturFjern').hidden = !ink.egen;
+
+  visNotater(p);
+  const eier = erEier();
+  $('inaturSkjema').hidden = !eier;
+  $('notatSkjema').hidden = !eier;
+  $('nStatus').textContent = '';
+}
+
+function visNotater(p) {
+  const liste = notaterFor(tilstand.notater, p.id);
+  const eier = erEier();
+  $('arkNotater').innerHTML = liste.length
+    ? liste.map((n) => `<li><div class="notat-topp"><span>${esc(notatOverskrift(n) || 'Notat')}</span>${eier ? `<button class="slett" data-id="${esc(n.id)}" aria-label="Slett notat">Slett</button>` : ''}</div>${n.tekst ? `<p class="notat-tekst">${esc(n.tekst)}</p>` : ''}</li>`).join('')
+    : '<li class="ingen">Ingen notater ennå.</li>';
+}
+
+$('arkNotater').addEventListener('click', async (e) => {
+  const b = e.target.closest('.slett');
+  if (!b || !confirm('Slette dette notatet?')) return;
+  const id = b.dataset.id;
+  await lagre(
+    'data/notater.json',
+    (d) => ({ notater: (d?.notater || []).filter((n) => n.id !== id) }),
+    'Notat slettet',
+    (d) => { tilstand.notater = d.notater; },
+  );
+});
+
+/* ---------- Skriving (bare eier) ---------- */
+async function lagre(sti, endre, melding, ferdig) {
+  const status = $('nStatus');
+  status.textContent = 'Lagrer …';
+  try {
+    const ny = await oppdaterJson(lesNokkel(), sti, endre, melding);
+    ferdig(ny);
+    status.textContent = 'Lagret. Andre ser endringen om noen minutter.';
+    tegn();
+    const f = finn(tilstand.valgt);
+    if (f) { visArk(f.properties); $('nStatus').textContent = 'Lagret. Andre ser endringen om noen minutter.'; }
+    return true;
+  } catch (err) {
+    status.textContent = 'Feil: ' + err.message;
+    return false;
+  }
+}
+
+$('notatSkjema').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  let n;
+  try {
+    n = lagNotat({ vann: tilstand.valgt, art: $('nArt').value, agn: $('nAgn').value, dato: $('nDato').value, tekst: $('nTekst').value });
+  } catch (err) { $('nStatus').textContent = err.message; return; }
+  const navn = vannNavn(finn(tilstand.valgt)?.properties);
+  $('nLagre').disabled = true;
+  const ok = await lagre(
+    'data/notater.json',
+    (d) => ({ notater: [...(d?.notater || []), n] }),
+    `Notat: ${navn}`,
+    (d) => { tilstand.notater = d.notater; },
+  );
+  $('nLagre').disabled = false;
+  if (ok) { $('nArt').value = ''; $('nAgn').value = ''; $('nTekst').value = ''; }
+});
+
+$('inaturSkjema').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = $('inaturUrl').value.trim();
+  if (!erInaturUrl(url)) { $('nStatus').textContent = 'Lenken må gå til inatur.no (https).'; return; }
+  const id = String(tilstand.valgt);
+  await lagre('data/inatur.json', (d) => ({ lenker: { ...(d?.lenker || {}), [id]: url } }), `iNatur-lenke: ${vannNavn(finn(id)?.properties)}`,
+    (d) => { tilstand.lenker = d.lenker; });
+});
+
+$('inaturFjern').addEventListener('click', async () => {
+  const id = String(tilstand.valgt);
+  await lagre('data/inatur.json', (d) => { const l = { ...(d?.lenker || {}) }; delete l[id]; return { lenker: l }; },
+    `iNatur-lenke fjernet: ${vannNavn(finn(id)?.properties)}`, (d) => { tilstand.lenker = d.lenker; });
+});
+
+/* ---------- Nøkkel ---------- */
+function visEier() {
+  $('eierMerke').hidden = !erEier();
+  $('nokkelInput').value = '';
+  $('nokkelInput').placeholder = erEier() ? 'Nøkkel lagret på denne enheten' : 'github_pat_…';
+}
+$('nokkelSkjema').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = $('nokkelInput').value.trim();
+  if (!v) return;
+  $('nokkelStatus').textContent = 'Sjekker nøkkelen …';
+  try {
+    await sjekkNokkel(v);
+    settNokkel(v);
+    $('nokkelStatus').textContent = 'Lagret. Du kan nå skrive notater og iNatur-lenker.';
+    // Hent ferske notater rett fra repoet, så du ikke skriver over noe
+    try { const { data } = await lesJson(v, 'data/notater.json'); if (data) tilstand.notater = data.notater || []; } catch { /* går fint */ }
+  } catch (err) { $('nokkelStatus').textContent = 'Feil: ' + err.message; }
+  visEier(); tegn();
+  const f = finn(tilstand.valgt); if (f) visArk(f.properties);
+});
+$('nokkelFjern').addEventListener('click', () => {
+  settNokkel(''); $('nokkelStatus').textContent = 'Nøkkelen er fjernet fra denne enheten.'; visEier();
+  const f = finn(tilstand.valgt); if (f) visArk(f.properties);
+});
+
+/* ---------- Filter ---------- */
+let sokTimer = 0;
+$('sok').addEventListener('input', (e) => {
+  tilstand.sok = e.target.value;
+  clearTimeout(sokTimer); sokTimer = setTimeout(tegn, 200);
+});
+$('sok').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const treff = filtrer(tilstand.vann, tilstand);
+  if (treff.length) velg(treff[0].properties.id, true);
+});
+$('artValg').addEventListener('change', (e) => { tilstand.art = e.target.value; tegn(); });
+$('notatFilter').addEventListener('click', (e) => {
+  tilstand.bareNotater = !tilstand.bareNotater;
+  e.currentTarget.setAttribute('aria-pressed', String(tilstand.bareNotater));
+  tegn();
+});
+
+/* ---------- Posisjon ---------- */
+let posMerke = null;
+$('posBtn').addEventListener('click', () => {
+  if (!navigator.geolocation) return;
+  $('posBtn').classList.add('aktiv');
+  navigator.geolocation.getCurrentPosition((p) => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    if (posMerke) posMerke.setLatLng(ll); else posMerke = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#5FD3A6', fillOpacity: 1 }).addTo(kart);
+    kart.setView(ll, Math.max(kart.getZoom(), 13));
+  }, () => { $('posBtn').classList.remove('aktiv'); $('status').textContent = 'Fikk ikke tak i posisjonen.'; }, { enableHighAccuracy: true, timeout: 15000 });
+});
+
+/* ---------- Oppstart ---------- */
+async function hent(sti) {
+  const r = await fetch(sti, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`${sti}: ${r.status}`);
+  return r.json();
+}
+
+async function start() {
+  visEier();
+  const [vann, notater, lenker] = await Promise.allSettled([hent('data/vann.geojson'), hent('data/notater.json'), hent('data/inatur.json')]);
+  if (notater.status === 'fulfilled') tilstand.notater = notater.value.notater || [];
+  if (lenker.status === 'fulfilled') tilstand.lenker = lenker.value.lenker || {};
+  if (vann.status !== 'fulfilled') {
+    $('status').textContent = 'Vanndataene er ikke bygget ennå. Prøv igjen om litt.';
+    return;
+  }
+  tilstand.vann = vann.value.features || [];
+  tilstand.meta = vann.value.meta || null;
+  if (tilstand.meta?.laget) $('dataInfo').textContent = `Sist oppdatert ${tilstand.meta.laget.slice(0, 10)}: ${tilstand.meta.antallVann} vann og ${tilstand.meta.antallFunn} fiskefunn.`;
+  const arter = alleArter(tilstand.vann);
+  $('artValg').insertAdjacentHTML('beforeend', arter.map((a) => `<option value="${esc(a.art)}">${esc(a.art)} (${a.vann})</option>`).join(''));
+  $('artListe').innerHTML = arter.map((a) => `<option value="${esc(a.art.toLowerCase())}">`).join('');
+  tegn();
+  const m = /vann=(\d+)/.exec(location.hash);
+  if (m) velg(Number(m[1]), true);
+}
+start();

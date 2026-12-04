@@ -1,0 +1,14 @@
+{
+  "name": "Fiskelykke",
+  "short_name": "Fiskelykke",
+  "description": "Fiskevann rundt Kristiansand: fiskearter, fiskekort og notater.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E1F24",
+  "theme_color": "#0E1F24",
+  "lang": "nb",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

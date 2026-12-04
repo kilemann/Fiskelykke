@@ -1,0 +1,130 @@
+// Rene hjelpefunksjoner (ingen DOM), så de kan testes i Node.
+
+export const MANEDER = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli',
+  'august', 'september', 'oktober', 'november', 'desember'];
+
+export function norm(s) {
+  return String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/å/g, 'a');
+}
+
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/** «2001–2019», «2019» eller «ukjent år». */
+export function aarSpenn(fra, til) {
+  if (fra == null && til == null) return 'ukjent år';
+  if (fra == null || til == null || fra === til) return String(fra ?? til);
+  return `${fra}–${til}`;
+}
+
+export function funnTekst(n) {
+  return n === 1 ? '1 funn' : `${n} funn`;
+}
+
+/** Areal i km² som tekst: små vann i dekar, store i km². */
+export function arealTekst(km2) {
+  if (km2 == null) return '–';
+  if (km2 < 1) return `${Math.round(km2 * 1000)} daa`;
+  return `${km2.toLocaleString('nb-NO', { maximumFractionDigits: 1 })} km²`;
+}
+
+/** Visningsnavn for et vann. */
+export function vannNavn(p) {
+  return p?.navn || `Navnløst vann (${p?.id ?? '?'})`;
+}
+
+/** Alle arter i datasettet, med antall vann, sortert etter flest vann. */
+export function alleArter(features) {
+  const teller = new Map();
+  for (const f of features) for (const a of f.properties.arter || []) teller.set(a.art, (teller.get(a.art) || 0) + 1);
+  return [...teller].map(([art, vann]) => ({ art, vann })).sort((a, b) => b.vann - a.vann || a.art.localeCompare(b.art, 'nb'));
+}
+
+/** Notater for ett vann, nyeste først. */
+export function notaterFor(notater, id) {
+  return (notater || []).filter((n) => String(n.vann) === String(id))
+    .sort((a, b) => String(b.dato || '').localeCompare(String(a.dato || '')) || String(b.laget || '').localeCompare(String(a.laget || '')));
+}
+
+/** Filtrerer vann på art, navnesøk og «bare med notater». */
+export function filtrer(features, { art = '', sok = '', bareNotater = false, notater = [] } = {}) {
+  const q = norm(sok.trim());
+  const medNotat = bareNotater ? new Set(notater.map((n) => String(n.vann))) : null;
+  return features.filter((f) => {
+    const p = f.properties;
+    if (art && !(p.arter || []).some((a) => a.art === art)) return false;
+    if (q && !norm(`${p.navn || ''} ${p.kommune || ''}`).includes(q)) return false;
+    if (medNotat && !medNotat.has(String(p.id))) return false;
+    return true;
+  });
+}
+
+/** «2027-06» → «juni 2027». */
+export function maanedTekst(ym) {
+  const m = /^(\d{4})-(\d{2})$/.exec(ym || '');
+  if (!m) return '';
+  const i = Number(m[2]) - 1;
+  return i >= 0 && i < 12 ? `${MANEDER[i]} ${m[1]}` : '';
+}
+
+/** Overskrift for et notat: «Abbor · mark · juni 2027». */
+export function notatOverskrift(n) {
+  const art = n.art ? n.art[0].toUpperCase() + n.art.slice(1) : '';
+  return [art, n.agn, maanedTekst(n.dato)].filter(Boolean).join(' · ');
+}
+
+/** Lager et gyldig notat fra skjemaet, eller kaster med en norsk feilmelding. */
+export function lagNotat({ vann, art = '', agn = '', dato = '', tekst = '' }, naa = new Date(), id = null) {
+  if (vann == null || vann === '') throw new Error('Mangler vann.');
+  const n = {
+    id: id || `${naa.getTime().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    vann: Number(vann),
+    art: art.trim().slice(0, 40),
+    agn: agn.trim().slice(0, 40),
+    dato: /^\d{4}-\d{2}$/.test(dato) ? dato : '',
+    tekst: tekst.trim().slice(0, 1000),
+    laget: naa.toISOString(),
+  };
+  if (!n.art && !n.agn && !n.tekst) throw new Error('Skriv noe i notatet først.');
+  return n;
+}
+
+/** iNatur-lenke: egen lagret lenke, ellers et søk etter vannets navn. */
+export function inaturLenke(p, lenker = {}) {
+  const egen = lenker[String(p.id)];
+  if (egen) return { url: egen, egen: true };
+  const q = `site:inatur.no fiskekort "${p.navn || ''}" ${p.kommune || ''}`.trim();
+  return { url: `https://www.google.com/search?q=${encodeURIComponent(q)}`, egen: false };
+}
+
+export function erInaturUrl(u) {
+  try {
+    const url = new URL(u);
+    return url.protocol === 'https:' && /(^|\.)inatur\.no$/.test(url.hostname);
+  } catch { return false; }
+}
+
+/** UTF-8-trygg base64 (GitHub-API-et bruker base64 for filinnhold). */
+export function tilBase64(tekst) {
+  const bytes = new TextEncoder().encode(tekst);
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+export function fraBase64(b64) {
+  const s = atob(String(b64).replace(/\s/g, ''));
+  return new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)));
+}
+
+/** Arealsentrum (grovt: midt i bbox) for å zoome til et vann. */
+export function bboxForGeom(g) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const walk = (c) => {
+    if (typeof c[0] === 'number') { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); } else c.forEach(walk);
+  };
+  walk(g.coordinates);
+  return [[y0, x0], [y1, x1]];
+}

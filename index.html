@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fiskelykke</title>
+  <meta name="description" content="Fiskevann rundt Kristiansand: registrerte fiskearter, fiskekort på iNatur og fiskenotater.">
+  <meta name="theme-color" content="#0E1F24">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="toprow">
+      <div class="ai-row">
+        <h1 class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-4.5 8-5.5 12-3.2L20 6v12l-5-2.8C11 17.5 6 16.5 3 12z"/><circle cx="7.5" cy="11" r=".9"/></svg><span class="brand-txt">Fiskelykke<span class="ai-ver" id="versionTop"></span></span></h1>
+        <button type="button" class="ai-btn" id="aiBtn" aria-label="Om appen og hjelp" title="Om appen og hjelp" aria-haspopup="dialog">i</button>
+      </div>
+      <span class="eier-merke" id="eierMerke" hidden title="Du kan skrive notater">✎ Skrivetilgang</span>
+    </div>
+    <div class="filterrad">
+      <input type="search" id="sok" placeholder="Søk vann …" aria-label="Søk etter vann" autocomplete="off">
+      <select id="artValg" aria-label="Vis vann med art"><option value="">Alle arter</option></select>
+      <button type="button" class="chip" id="notatFilter" aria-pressed="false" title="Vis bare vann med notater">Notater</button>
+    </div>
+  </header>
+
+  <main id="kart" aria-label="Kart over fiskevann"></main>
+  <div class="kart-verktoy">
+    <button class="fab" id="posBtn" aria-label="Vis min posisjon" title="Vis min posisjon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7.5" fill="none"/></svg>
+    </button>
+  </div>
+  <p class="status" id="status" role="status">Laster vann …</p>
+  <div class="tegnforklaring" aria-hidden="true">
+    <span><i class="lg lg-fisk"></i>Fiskefunn</span><span><i class="lg lg-tom"></i>Ingen funn</span><span><i class="lg lg-notat"></i>Notat</span>
+  </div>
+
+  <section class="ark" id="ark" aria-label="Valgt vann" hidden>
+    <div class="ark-topp">
+      <div>
+        <h2 id="arkNavn">–</h2>
+        <p class="ark-fakta" id="arkFakta">–</p>
+      </div>
+      <button type="button" class="ai-close" id="arkLukk" aria-label="Lukk">✕</button>
+    </div>
+    <div class="ark-innhold">
+      <h3>Registrerte fiskearter</h3>
+      <ul class="arter" id="arkArter"></ul>
+      <p class="liten" id="arkKilder"></p>
+
+      <h3>Fiskekort</h3>
+      <a class="knapp" id="arkInatur" target="_blank" rel="noopener">Fiskekort på iNatur ↗</a>
+      <form class="eier-skjema inatur-skjema" id="inaturSkjema" hidden>
+        <label>Egen iNatur-lenke for dette vannet
+          <input type="url" id="inaturUrl" placeholder="https://www.inatur.no/fiske/…" inputmode="url">
+        </label>
+        <div class="rad"><button class="knapp liten-knapp" type="submit">Lagre lenke</button><button class="lenkeknapp" type="button" id="inaturFjern">Fjern</button></div>
+      </form>
+
+      <h3>Notater</h3>
+      <ul class="notater" id="arkNotater"></ul>
+      <form class="eier-skjema" id="notatSkjema" hidden>
+        <div class="rad2">
+          <label>Art<input id="nArt" list="artListe" placeholder="abbor" maxlength="40"></label>
+          <label>Agn / metode<input id="nAgn" placeholder="mark" maxlength="40"></label>
+        </div>
+        <label>Måned<input type="month" id="nDato"></label>
+        <label>Notat<textarea id="nTekst" rows="2" maxlength="1000" placeholder="Fikk 5 abbor ved utløpet, best i skumringen"></textarea></label>
+        <button class="knapp" type="submit" id="nLagre">Lagre notat</button>
+        <p class="liten" id="nStatus" role="status"></p>
+      </form>
+      <datalist id="artListe"></datalist>
+    </div>
+  </section>
+
+  <div class="ai-modal" id="aiInfo" hidden>
+    <div class="ai-box" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+      <div class="ai-head"><h2 id="aiTitle">Om Fiskelykke</h2><button type="button" class="ai-close" id="aiClose" aria-label="Lukk">✕</button></div>
+      <h3>Slik bruker du appen</h3>
+      <ul>
+        <li>Trykk på et vann for å se registrerte fiskearter, fiskekort og notater.</li>
+        <li><b>Alle arter</b> viser bare vann der arten er registrert. <b>Notater</b> viser bare vann med notater.</li>
+        <li>Søk på navn på vann eller kommune. Siktet nederst viser hvor du er.</li>
+        <li>Lenken i adressefeltet peker på vannet du har åpent, så du kan dele den.</li>
+      </ul>
+      <h3>Om dataene</h3>
+      <p>Fiskefunnene kommer fra GBIF, som samler data fra blant annet Artskart (Artsdatabanken) og NINAs register over fisk i innsjøer. Et funn regnes til et vann når det ligger i vannet eller inntil 60 m fra bredden. Funn med posisjonsusikkerhet over 500 m er ikke med.</p>
+      <p><b>Ingen registrerte funn betyr ikke at vannet er fisketomt</b>, bare at ingen har rapportert fisk derfra.</p>
+      <p>Innsjøene kommer fra NVEs innsjødatabase (vann over 1 hektar, med navn eller med fiskefunn). Kart © Kartverket. Dataene oppdateres automatisk hver måned. <span id="dataInfo"></span></p>
+      <p>Fiskekort: der det er lagt inn en egen iNatur-lenke, går knappen rett dit. Ellers søker den etter vannet på inatur.no.</p>
+      <h3>Notater</h3>
+      <p>Alle kan lese notatene. Bare eieren kan skrive, med en GitHub-nøkkel som lagres på denne enheten.</p>
+      <details class="nokkel">
+        <summary>Skrivetilgang (for eieren)</summary>
+        <p class="liten">Lag en «fine-grained personal access token» på GitHub med tilgang bare til repoet Fiskelykke og rettigheten <b>Contents: Read and write</b>. Lim den inn her. Nøkkelen sendes bare til GitHub.</p>
+        <form id="nokkelSkjema" class="rad">
+          <input type="password" id="nokkelInput" placeholder="github_pat_…" autocomplete="off" aria-label="GitHub-nøkkel">
+          <button class="knapp liten-knapp" type="submit">Lagre</button>
+          <button class="lenkeknapp" type="button" id="nokkelFjern">Fjern</button>
+        </form>
+        <p class="liten" id="nokkelStatus" role="status"></p>
+      </details>
+      <h3>Versjoner</h3>
+      <div class="ai-vlog">
+        <b>v0.1.0</b><span>Første versjon: kart over vann rundt Kristiansand med fiskearter fra Artskart/NINA (via GBIF), artsfilter, iNatur-lenker og notater som alle kan lese.</span>
+      </div>
+      <p class="liten">Fiskelykke <span id="version"></span></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script>
+/* Info-vindu: (i) åpner, ✕, klikk utenfor eller Esc lukker */
+(function(){
+  var b = document.getElementById("aiBtn"), m = document.getElementById("aiInfo"), c = document.getElementById("aiClose");
+  if (!b || !m || !c) return;
+  function open(){ m.hidden = false; b.setAttribute("aria-expanded", "true"); c.focus(); }
+  function close(){ m.hidden = true; b.setAttribute("aria-expanded", "false"); b.focus(); }
+  b.addEventListener("click", open);
+  c.addEventListener("click", close);
+  m.addEventListener("click", function(e){ if (e.target === m) close(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !m.hidden) close(); });
+})();
+  </script>
+</body>
+</html>

@@ -1,1 +1,26 @@
-# Fiskelykke
+# Fiskelykke v0.1.0
+
+Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, lenke til fiskekort på iNatur og egne fiskenotater som alle kan lese.
+
+**App:** https://kilemann.github.io/Fiskelykke/
+
+## Data
+| Hva | Kilde | Hvordan |
+|---|---|---|
+| Innsjøer | NVE Innsjødatabase (lag 5, `vatnlnr`) | `tools/build_data.py` via GitHub Action |
+| Fiskefunn | GBIF (Artskart/Artsdatabanken, NINA m.fl.) | samme, koblet til vannet funnet ligger i (≤ 60 m fra bredden) |
+| Kart | Kartverket topo | direkte i appen |
+| Notater | `data/notater.json` | skrives fra appen med eierens GitHub-nøkkel |
+| iNatur-lenker | `data/inatur.json` | samme |
+
+Workflowen **Bygg vanndata** kjører den 3. hver måned, når uttrekket endres, eller manuelt fra Actions-fanen.
+
+## Oppsett (én gang)
+1. Settings → Pages: *Deploy from a branch*, `main`, `/ (root)`.
+2. Lag en fine-grained token med tilgang bare til dette repoet og **Contents: Read and write**. Lim den inn i appen under (i) → *Skrivetilgang*.
+
+## Utvikling
+`npm test` (Node 22 + Python 3).
+
+## Versjoner
+- 0.1.0 – Første versjon.

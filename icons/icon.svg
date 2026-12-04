@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0E1F24"/>
+  <path id="vann" d="M6 46c5-3 9-3 13 0s9 3 13 0 9-3 13 0 9 3 13 0" fill="none" stroke="#3BA4E0" stroke-width="3" stroke-linecap="round"/>
+  <g id="fisk">
+    <path d="M10 30c6-9 17-11 26-6l10-6v24l-10-6c-9 5-20 3-26-6z" fill="#5FD3A6"/>
+    <circle cx="18" cy="28" r="2" fill="#0E1F24"/>
+  </g>
+</svg>

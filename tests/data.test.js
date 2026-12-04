@@ -1,0 +1,119 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  norm, esc, aarSpenn, arealTekst, vannNavn, alleArter, notaterFor, filtrer, maanedTekst,
+  notatOverskrift, lagNotat, inaturLenke, erInaturUrl, tilBase64, fraBase64, bboxForGeom,
+} from '../js/data.js';
+import { oppdaterJson } from '../js/github.js';
+
+const v = (id, navn, arter = [], kommune = 'Kristiansand') => ({
+  type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[8, 58], [8.1, 58], [8.1, 58.2], [8, 58]]] },
+  properties: { id, navn, kommune, arter },
+});
+const VANN = [
+  v(1, 'Store Råvatn', [{ art: 'Abbor', n: 3 }, { art: 'Ørret', n: 1 }]),
+  v(2, 'Lille Øyvatn', [{ art: 'Ørret', n: 2 }], 'Vennesla'),
+  v(3, null, []),
+];
+
+test('norm: små bokstaver, uten aksenter og med æøå forenklet', () => {
+  assert.equal(norm('Store RÅVATN'), 'store ravatn');
+  assert.equal(norm('Øyvatn Ærlig é'), 'oyvatn aerlig e');
+});
+
+test('esc gjør farlige tegn ufarlige', () => {
+  assert.equal(esc('<b>"x"&\'</b>'), '&lt;b&gt;&quot;x&quot;&amp;&#39;&lt;/b&gt;');
+});
+
+test('årsspenn og areal som tekst', () => {
+  assert.equal(aarSpenn(2001, 2019), '2001–2019');
+  assert.equal(aarSpenn(2019, 2019), '2019');
+  assert.equal(aarSpenn(null, 2019), '2019');
+  assert.equal(aarSpenn(null, null), 'ukjent år');
+  assert.equal(arealTekst(0.25), '250 daa');
+  assert.equal(arealTekst(null), '–');
+  assert.match(arealTekst(3.25), /^3,3 km²$/);
+});
+
+test('navnløse vann får et forståelig navn', () => {
+  assert.equal(vannNavn({ id: 3, navn: null }), 'Navnløst vann (3)');
+  assert.equal(vannNavn({ id: 1, navn: 'Tjenna' }), 'Tjenna');
+});
+
+test('alleArter teller vann per art, flest først', () => {
+  assert.deepEqual(alleArter(VANN), [{ art: 'Ørret', vann: 2 }, { art: 'Abbor', vann: 1 }]);
+});
+
+test('filtrer på art, søk (med æøå) og bare notater', () => {
+  const ids = (l) => l.map((f) => f.properties.id);
+  assert.deepEqual(ids(filtrer(VANN, { art: 'Abbor' })), [1]);
+  assert.deepEqual(ids(filtrer(VANN, { sok: 'oyvatn' })), [2]);
+  assert.deepEqual(ids(filtrer(VANN, { sok: 'venn' })), [2]);
+  assert.deepEqual(ids(filtrer(VANN, { bareNotater: true, notater: [{ vann: 3 }] })), [3]);
+  assert.deepEqual(ids(filtrer(VANN, {})), [1, 2, 3]);
+});
+
+test('notater for et vann, nyeste fisketur først', () => {
+  const n = [{ id: 'a', vann: 1, dato: '2026-05' }, { id: 'b', vann: 2, dato: '2027-01' }, { id: 'c', vann: 1, dato: '2027-06' }, { id: 'd', vann: '1', dato: '' }];
+  assert.deepEqual(notaterFor(n, 1).map((x) => x.id), ['c', 'a', 'd']);
+});
+
+test('notatoverskrift: «Abbor · mark · juni 2027»', () => {
+  assert.equal(maanedTekst('2027-06'), 'juni 2027');
+  assert.equal(maanedTekst('2027-13'), '');
+  assert.equal(notatOverskrift({ art: 'abbor', agn: 'mark', dato: '2027-06' }), 'Abbor · mark · juni 2027');
+  assert.equal(notatOverskrift({ tekst: 'bare tekst' }), '');
+});
+
+test('lagNotat lager gyldig notat og avviser tomme', () => {
+  const naa = new Date('2026-12-04T20:00:00Z');
+  const n = lagNotat({ vann: '12', art: ' abbor ', agn: 'mark', dato: '2027-06', tekst: '' }, naa, 'x1');
+  assert.deepEqual(n, { id: 'x1', vann: 12, art: 'abbor', agn: 'mark', dato: '2027-06', tekst: '', laget: '2026-12-04T20:00:00.000Z' });
+  assert.equal(lagNotat({ vann: 1, tekst: 'hei', dato: 'juni' }, naa).dato, '');
+  assert.throws(() => lagNotat({ vann: 1 }, naa), /Skriv noe/);
+  assert.throws(() => lagNotat({ vann: null, tekst: 'x' }, naa), /Mangler vann/);
+});
+
+test('iNatur: egen lenke brukes, ellers søk', () => {
+  assert.deepEqual(inaturLenke({ id: 1, navn: 'X' }, { 1: 'https://www.inatur.no/fiske/123' }), { url: 'https://www.inatur.no/fiske/123', egen: true });
+  const s = inaturLenke({ id: 2, navn: 'Lille Øyvatn', kommune: 'Vennesla' }, {});
+  assert.equal(s.egen, false);
+  assert.match(decodeURIComponent(s.url), /site:inatur\.no fiskekort "Lille Øyvatn" Vennesla/);
+  assert.ok(erInaturUrl('https://www.inatur.no/fiske/123'));
+  assert.ok(erInaturUrl('https://inatur.no/x'));
+  assert.ok(!erInaturUrl('http://www.inatur.no/x'));
+  assert.ok(!erInaturUrl('https://inatur.no.evil.com/x'));
+  assert.ok(!erInaturUrl('javascript:alert(1)'));
+});
+
+test('base64 tåler æøå og emoji begge veier', () => {
+  const t = '{"tekst":"Ørret på flue i Råvatn 🎣"}';
+  assert.equal(fraBase64(tilBase64(t)), t);
+  assert.equal(fraBase64(Buffer.from(t).toString('base64').replace(/(.{20})/g, '$1\n')), t);
+});
+
+test('bbox for polygon gir [[sør,vest],[nord,øst]]', () => {
+  assert.deepEqual(bboxForGeom(VANN[0].geometry), [[58, 8], [58.2, 8.1]]);
+});
+
+test('oppdaterJson leser fersk fil, endrer og skriver med sha; prøver igjen ved konflikt', async () => {
+  let fil = { notater: [{ id: 'a' }] }, sha = 's1', puts = 0;
+  const svar = (status, body) => ({ ok: status < 300, status, json: async () => body });
+  const f = async (url, opt = {}) => {
+    if (!opt.method) return svar(200, { content: Buffer.from(JSON.stringify(fil)).toString('base64'), sha });
+    const body = JSON.parse(opt.body);
+    puts++;
+    if (puts === 1) { fil = { notater: [...fil.notater, { id: 'annen' }] }; sha = 's2'; return svar(409, {}); }
+    assert.equal(body.sha, 's2');
+    fil = JSON.parse(Buffer.from(body.content, 'base64').toString());
+    return svar(200, {});
+  };
+  const ny = await oppdaterJson('t', 'data/notater.json', (d) => ({ notater: [...d.notater, { id: 'b' }] }), 'm', f);
+  assert.deepEqual(ny.notater.map((n) => n.id), ['a', 'annen', 'b']);
+  assert.deepEqual(fil.notater.map((n) => n.id), ['a', 'annen', 'b']);
+});
+
+test('oppdaterJson gir norsk feilmelding ved ugyldig nøkkel', async () => {
+  const f = async () => ({ ok: false, status: 401, json: async () => ({}) });
+  await assert.rejects(oppdaterJson('t', 'x.json', (d) => d, 'm', f), /ugyldig eller utløpt/);
+});
