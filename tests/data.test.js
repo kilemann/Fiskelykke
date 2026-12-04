@@ -117,3 +117,19 @@ test('oppdaterJson gir norsk feilmelding ved ugyldig nøkkel', async () => {
   const f = async () => ({ ok: false, status: 401, json: async () => ({}) });
   await assert.rejects(oppdaterJson('t', 'x.json', (d) => d, 'm', f), /ugyldig eller utløpt/);
 });
+
+test('punktIVann havner på vannet, også i C-formet vann og rundt en øy midt i', async () => {
+  const { punktIVann, punktIGeom } = await import('../js/data.js');
+  // C-form: åpningen mot øst, midten av bbox er land
+  const c = { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 2], [2, 2], [2, 8], [10, 8], [10, 10], [0, 10], [0, 0]]] };
+  const [y, x] = punktIVann(c);
+  assert.ok(punktIGeom(x, y, c), `C: ${x},${y}`);
+  // Firkant med øy midt i
+  const oy = { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], [[3, 3], [7, 3], [7, 7], [3, 7], [3, 3]]] };
+  const [y2, x2] = punktIVann(oy);
+  assert.ok(punktIGeom(x2, y2, oy) && !(x2 > 3 && x2 < 7 && y2 > 3 && y2 < 7), `øy: ${x2},${y2}`);
+  // MultiPolygon
+  const m = { type: 'MultiPolygon', coordinates: [[[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]], [[[5, 5], [9, 5], [9, 9], [5, 9], [5, 5]]]] };
+  const [y3, x3] = punktIVann(m);
+  assert.ok(punktIGeom(x3, y3, m));
+});

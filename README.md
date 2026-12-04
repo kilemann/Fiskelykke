@@ -1,4 +1,4 @@
-# Fiskelykke v0.1.0
+# Fiskelykke v0.2.0
 
 Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, lenke til fiskekort på iNatur og egne fiskenotater som alle kan lese.
 
@@ -23,4 +23,5 @@ Workflowen **Bygg vanndata** kjører den 3. hver måned, når uttrekket endres, 
 `npm test` (Node 22 + Python 3).
 
 ## Versjoner
+- 0.2.0 – Fiskemerke med antall arter når du zoomer inn.
 - 0.1.0 – Første versjon.

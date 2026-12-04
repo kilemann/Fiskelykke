@@ -1,14 +1,14 @@
 import { VERSION } from './version.js';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
-  notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom,
+  notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann,
 } from './data.js';
 import { lesJson, oppdaterJson, sjekkNokkel } from './github.js';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
 const TOPO = 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png';
-const PRIKK_ZOOM = 12; // under dette vises vann med funn/notat som prikker
+const PRIKK_ZOOM = 12; // under dette: prikker. Fra dette: fiskemerke med antall arter
 
 $('version').textContent = 'v' + VERSION;
 $('versionTop').textContent = 'v' + VERSION;
@@ -25,6 +25,7 @@ L.control.zoom({ position: 'bottomright' }).addTo(kart);
 L.tileLayer(TOPO, { maxZoom: 17, attribution: '© <a href="https://www.kartverket.no/">Kartverket</a> · NVE · GBIF/Artskart' }).addTo(kart);
 const flater = L.layerGroup().addTo(kart);
 const prikker = L.layerGroup().addTo(kart);
+const merker = L.layerGroup();
 const lagPerId = new Map();
 
 function stil(p, valgt) {
@@ -39,7 +40,7 @@ function stil(p, valgt) {
 }
 
 function tegn() {
-  flater.clearLayers(); prikker.clearLayers(); lagPerId.clear();
+  flater.clearLayers(); prikker.clearLayers(); merker.clearLayers(); lagPerId.clear();
   const synlige = filtrer(tilstand.vann, tilstand);
   const notatIds = new Set(tilstand.notater.map((n) => String(n.vann)));
   for (const f of synlige) {
@@ -49,12 +50,14 @@ function tegn() {
     if (p.navn) lag.bindTooltip(esc(p.navn), { className: 'vann-tip', sticky: true, direction: 'top' });
     flater.addLayer(lag);
     lagPerId.set(p.id, lag);
-    if ((p.arter || []).length || notatIds.has(String(p.id))) {
-      const [[y0, x0], [y1, x1]] = bboxForGeom(f.geometry);
-      const har = notatIds.has(String(p.id));
-      L.circleMarker([(y0 + y1) / 2, (x0 + x1) / 2], {
-        radius: har ? 5 : 4, weight: har ? 2 : 1, color: har ? '#FFC857' : '#0e3b57', fillColor: '#3BA4E0', fillOpacity: 0.9,
+    const antArter = (p.arter || []).length, har = notatIds.has(String(p.id));
+    if (antArter || har) {
+      f._punkt ||= punktIVann(f.geometry);
+      L.circleMarker(f._punkt, {
+        radius: har ? 5 : 4, weight: har ? 2 : 1, color: har ? '#FFC857' : '#0e3b57', fillColor: antArter ? '#3BA4E0' : '#8FA9B3', fillOpacity: 0.9,
       }).on('click', () => velg(p.id, true)).addTo(prikker);
+      L.marker(f._punkt, { icon: fiskeIkon(antArter, har), keyboard: false, title: antArter ? `${antArter} ${antArter === 1 ? 'art' : 'arter'}` : 'Notat' })
+        .on('click', () => velg(p.id, false)).addTo(merker);
     }
   }
   oppdaterPrikker();
@@ -63,7 +66,18 @@ function tegn() {
 }
 
 function oppdaterPrikker() {
-  if (kart.getZoom() < PRIKK_ZOOM) { if (!kart.hasLayer(prikker)) kart.addLayer(prikker); } else kart.removeLayer(prikker);
+  const naer = kart.getZoom() >= PRIKK_ZOOM;
+  if (naer) { kart.removeLayer(prikker); if (!kart.hasLayer(merker)) kart.addLayer(merker); }
+  else { kart.removeLayer(merker); if (!kart.hasLayer(prikker)) kart.addLayer(prikker); }
+}
+
+const FISK_SVG = '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10c4-6.5 12-8 18.5-4L28 1.5v17L20.5 14C14 18 6 16.5 2 10z"/><circle cx="8" cy="8.6" r="1.6"/></svg>';
+const NOTAT_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h9l3 3v13H4z"/><path d="M7 8h6M7 11h6M7 14h4"/></svg>';
+function fiskeIkon(antArter, harNotat) {
+  const html = antArter
+    ? `<div class="fiskemerke${harNotat ? ' med-notat' : ''}">${FISK_SVG}<span>${antArter}</span></div>`
+    : `<div class="fiskemerke bare-notat">${NOTAT_SVG}</div>`;
+  return L.divIcon({ className: 'fiskemerke-boks', html, iconSize: antArter ? [44, 26] : [26, 26], iconAnchor: antArter ? [22, 13] : [13, 13] });
 }
 kart.on('zoomend', oppdaterPrikker);
 

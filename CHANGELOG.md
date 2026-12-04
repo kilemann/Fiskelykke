@@ -1,5 +1,10 @@
 # Endringslogg – Fiskelykke
 
+## [0.2.0] – 2026-12-04
+- Fiskemerke med antall registrerte arter på vann med fiskefunn når du zoomer inn (fra zoom 12). Tidligere forsvant prikkene da.
+- Prikker og merker plasseres alltid ute på vannet, også i krokete vann og rundt øyer.
+- Vann med bare notat får et notatmerke.
+
 ## [0.1.0] – 2026-12-04
 - Første versjon: kart (Kartverket topo) over vann rundt Kristiansand og nabokommunene.
 - Registrerte fiskearter per vann fra GBIF (Artskart, NINAs innsjøregister m.fl.), med antall funn og årstall.

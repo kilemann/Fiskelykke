@@ -119,6 +119,53 @@ export function fraBase64(b64) {
   return new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)));
 }
 
+function iRing(x, y, ring) {
+  let inne = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inne = !inne;
+  }
+  return inne;
+}
+
+function polygonerAv(g) {
+  return g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+}
+
+export function punktIGeom(x, y, g) {
+  return polygonerAv(g).some((p) => p.length && iRing(x, y, p[0]) && !p.slice(1).some((h) => iRing(x, y, h)));
+}
+
+/**
+ * Et punkt som garantert ligger på vannet (ikke på land eller en øy), til fiskemerket.
+ * Prøver flere vannrette linjer gjennom vannet og tar midten av det lengste vannstykket.
+ * Gir [bredde, lengde].
+ */
+export function punktIVann(g) {
+  const [[y0, x0], [y1, x1]] = bboxForGeom(g);
+  const ringer = polygonerAv(g).flat();
+  let best = null, bestLengde = -1;
+  const N = 9;
+  for (let k = 1; k <= N; k++) {
+    const y = y0 + ((y1 - y0) * k) / (N + 1);
+    const xs = [];
+    for (const ring of ringer) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i], [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y)) xs.push(((xj - xi) * (y - yi)) / (yj - yi) + xi);
+      }
+    }
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const l = xs[i + 1] - xs[i], m = (xs[i] + xs[i + 1]) / 2;
+      // Vekt mot midten av vannet i nord–sør, så merket ikke havner helt i kanten
+      const vekt = l * (1 - Math.abs(k - (N + 1) / 2) / (N + 1));
+      if (vekt > bestLengde && punktIGeom(m, y, g)) { best = [y, m]; bestLengde = vekt; }
+    }
+  }
+  return best || [(y0 + y1) / 2, (x0 + x1) / 2];
+}
+
 /** Arealsentrum (grovt: midt i bbox) for å zoome til et vann. */
 export function bboxForGeom(g) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

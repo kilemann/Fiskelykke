@@ -120,3 +120,14 @@ button { cursor: pointer; }
 .ai-vlog{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;line-height:1.5}
 .ai-vlog b{font:500 13px ui-monospace,monospace;white-space:nowrap}
 .nokkel summary{cursor:pointer;font-size:14px;color:var(--accent);margin:4px 0}
+
+/* Fiskemerke på vann med funn (fra zoom 12) */
+.fiskemerke-boks { background: none; border: 0; }
+.fiskemerke { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px 0 4px; border-radius: 13px;
+  background: rgba(14,31,36,.88); border: 1.5px solid #3BA4E0; box-shadow: 0 1px 5px rgba(0,0,0,.45); width: max-content; }
+.fiskemerke svg { width: 24px; height: 15px; fill: #5FD3A6; }
+.fiskemerke svg circle { fill: #0E1F24; }
+.fiskemerke span { font: 700 13px/1 'Barlow Semi Condensed', sans-serif; color: #E8F1F2; }
+.fiskemerke.med-notat { border-color: #FFC857; }
+.fiskemerke.bare-notat { width: 26px; padding: 0; justify-content: center; border-color: #FFC857; }
+.fiskemerke.bare-notat svg { width: 15px; height: 15px; fill: none; stroke: #FFC857; stroke-width: 1.6; }
