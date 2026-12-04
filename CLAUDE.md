@@ -14,6 +14,7 @@ Nettside: https://kilemann.github.io/Fiskelykke/
 - Ingen kalking (brukeren har valgt det bort).
 
 ## Versjon står her
+- `?v=X.Y.Z` i `index.html` (css/app.css, js/app.js) og i alle `import` i `js/*.js` (hindrer gammel kode i nettleseren)
 - `js/version.js`, `package.json`, `CHANGELOG.md` (øverst), versjonslista i info-vinduet i `index.html`, `README.md` (tittel og «Versjoner»)
 
 ## Tester

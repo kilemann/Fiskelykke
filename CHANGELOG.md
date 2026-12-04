@@ -1,5 +1,8 @@
 # Endringslogg – Fiskelykke
 
+## [0.2.1] – 2026-12-04
+- Versjonsnummer i lenkene til skript og stilark (`?v=…`), så nettleseren ikke viser gammel kode etter en oppdatering.
+
 ## [0.2.0] – 2026-12-04
 - Fiskemerke med antall registrerte arter på vann med fiskefunn når du zoomer inn (fra zoom 12). Tidligere forsvant prikkene da.
 - Prikker og merker plasseres alltid ute på vannet, også i krokete vann og rundt øyer.

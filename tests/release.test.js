@@ -17,6 +17,16 @@ test('versjonen er lik i version.js, package.json, CHANGELOG og versjonslista i 
   assert.equal(forste?.[1], VERSION, 'øverste linje i versjonslista');
 });
 
+test('alle lokale skript, stilark og import har ?v=versjon, så nettleseren ikke bruker gammel kode', () => {
+  const html = read('index.html');
+  const lenker = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(lenker.length >= 2);
+  for (const l of lenker) assert.ok(l.endsWith(`?v=${VERSION}`), l);
+  for (const f of ['app.js', 'github.js', 'data.js', 'version.js']) {
+    for (const m of read(`js/${f}`).matchAll(/from '(\.\/[^']+)'/g)) assert.ok(m[1].endsWith(`?v=${VERSION}`), `${f}: ${m[1]}`);
+  }
+});
+
 test('navn, versjon og (i)-knapp øverst til venstre', () => {
   const html = read('index.html');
   assert.match(html, /class="ai-row"[\s\S]*Fiskelykke<span class="ai-ver" id="versionTop">[\s\S]*id="aiBtn"/);
@@ -35,5 +45,5 @@ test('manifest og ikon finnes', () => {
 
 test('lokale skript og stilark i index.html finnes', () => {
   const html = read('index.html');
-  for (const m of html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+)"/g)) assert.ok(existsSync(new URL(m[1], root)), m[1]);
+  for (const m of html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"?]+)/g)) assert.ok(existsSync(new URL(m[1], root)), m[1]);
 });
