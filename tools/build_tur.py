@@ -174,7 +174,11 @@ def tolk_fotrute(el):
     if not linjer:
         return None
     navn = _tekst(el, "rutenavn", "navn")
+    if navn and navn.strip().lower() == "ukjent":
+        navn = None
     nr = _tekst(el, "rutenummer")
+    if nr and nr.startswith("F_"):
+        nr = None  # internt løpenummer i Turrutebasen, ikke et rutenummer
     merking = _tekst(el, "merking")
     return {"linjer": linjer, "navn": navn, "nr": nr, "merking": merking}
 

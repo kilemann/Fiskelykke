@@ -203,8 +203,13 @@ export function avstandTekst(m, vannNavn) {
 /** Innhold i boblen når du trykker på et turmål eller en rute (HTML, alt escapet). */
 export function turPopup(p) {
   if (p.kat === 'rute') {
-    const tittel = p.navn || (p.nr ? `Rute ${p.nr}` : 'Merket tursti');
-    const linjer = [p.nr && p.navn ? `Rute ${p.nr}` : null, p.merking ? `Merking: ${p.merking}` : null].filter(Boolean);
+    // Turrutebasen: «Ukjent» er ikke et navn, «F_20160129_02» er et internt løpenummer, merking er ofte bare «JA»
+    const navn = p.navn && !/^ukjent$/i.test(p.navn.trim()) ? p.navn : null;
+    const nr = p.nr && !/^F_\d/.test(p.nr) ? p.nr : null;
+    const merket = /^(ja|j|true)$/i.test(String(p.merking ?? '').trim());
+    const tittel = navn || (nr ? `Rute ${nr}` : merket ? 'Merket tursti' : 'Tursti');
+    const merking = merket ? 'Merket sti' : p.merking && !/^(nei|n|false)$/i.test(p.merking) ? `Merking: ${p.merking}` : null;
+    const linjer = [nr && navn ? `Rute ${nr}` : null, merking].filter(Boolean);
     return `<b>🥾 ${esc(tittel)}</b>${linjer.map((l) => `<br>${esc(l)}`).join('')}<br><small>Kilde: ${esc(p.kilde)}</small>`;
   }
   const t = TURMAL[p.kat] || { ikon: '📍', navn: 'Turmål' };

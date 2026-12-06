@@ -43,6 +43,11 @@ class Tolking(unittest.TestCase):
         self.assertEqual(r["linjer"], [[[8.0, 58.2], [8.002, 58.201], [8.004, 58.202]]])
         self.assertEqual((r["navn"], r["nr"]), ("Lonevannsløypa", "12"))
 
+    def test_fotrute_ukjent_navn_og_internt_nummer_fjernes(self):
+        x = RUTE.replace("Lonevannsløypa", "Ukjent").replace(">12<", ">F_20180618<")
+        r = bt.tolk_fotrute(ET.fromstring(x))
+        self.assertEqual((r["navn"], r["nr"]), (None, None))
+
     def test_osm_kategorier(self):
         self.assertEqual(bt.osm_kategori({"amenity": "shelter", "shelter_type": "lean_to"}), "gapahuk")
         self.assertIsNone(bt.osm_kategori({"amenity": "shelter", "shelter_type": "public_transport"}))

@@ -1,9 +1,9 @@
-import { VERSION } from './version.js?v=0.3.0';
+import { VERSION } from './version.js?v=0.3.1';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
-} from './data.js?v=0.3.0';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.3.0';
+} from './data.js?v=0.3.1';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.3.1';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';

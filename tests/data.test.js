@@ -145,5 +145,8 @@ test('turmål: avstandstekst og boble med escapet innhold', async () => {
   assert.match(h, /120 m fra Lonevann/);
   assert.match(turPopup({ kat: 'rute', navn: null, nr: '12', kilde: 'Turrutebasen' }), /Rute 12/);
   assert.match(turPopup({ kat: 'rute', navn: 'Lonevannsløypa', nr: '12', merking: 'Rød T', kilde: 'Turrutebasen' }), /Lonevannsløypa<\/b><br>Rute 12<br>Merking: Rød T/);
+  const ukjent = turPopup({ kat: 'rute', navn: 'Ukjent', nr: 'F_20180618', merking: 'JA', kilde: 'Turrutebasen' });
+  assert.match(ukjent, /Merket tursti<\/b><br>Merket sti/);
+  assert.ok(!/Ukjent|F_2018|JA/.test(ukjent));
   for (const k of ['parkering', 'gapahuk', 'bal', 'utsikt', 'bad', 'hytte', 'rasteplass', 'toalett', 'teltplass', 'servering', 'brygge', 'topp']) assert.ok(TURMAL[k], k);
 });

@@ -1,5 +1,9 @@
 # Endringslogg – Fiskelykke
 
+## [0.3.1] – 2026-12-06
+- Stibobler: navnet «Ukjent» og Turrutebasens interne løpenumre (F_…) vises ikke, «Merking: JA» vises som «Merket sti».
+- Samme opprydding i `tools/build_tur.py`.
+
 ## [0.3.0] – 2026-12-06
 - Nytt kartlag «Tur» (knapp med fjell og flagg): merkede fotruter og turmål nær vannene.
 - Turmål: parkering (≤ 1 km), gapahuk, bålplass, utsiktspunkt, badeplass, hytte, rasteplass, toalett, teltplass, servering, brygge, topper (≤ 500 m).
