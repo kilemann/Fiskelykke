@@ -1,9 +1,10 @@
-import { VERSION } from './version.js?v=0.3.1';
+import { VERSION } from './version.js?v=0.4.0';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
-} from './data.js?v=0.3.1';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.3.1';
+  ARTSREGLER, REGLER_URL, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
+} from './data.js?v=0.4.0';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
@@ -12,6 +13,7 @@ const PRIKK_ZOOM = 14; // under dette: prikker. Fra dette: fiskemerke med antall
 
 $('version').textContent = 'v' + VERSION;
 $('versionTop').textContent = 'v' + VERSION;
+$('reglerLenke').href = REGLER_URL;
 
 const tilstand = { vann: [], meta: null, notater: [], lenker: {}, valgt: null, art: '', sok: '', bareNotater: false };
 
@@ -115,7 +117,11 @@ function visArk(p) {
 
   const arter = p.arter || [];
   $('arkArter').innerHTML = arter.length
-    ? arter.map((a) => `<li><b>${esc(a.art)}</b><span>${funnTekst(a.n)} · ${esc(aarSpenn(a.fra, a.til))}</span></li>`).join('')
+    ? arter.map((a) => {
+      const r = ARTSREGLER[a.art];
+      const merke = r ? `<em class="merke ${r.fredet ? 'fredet' : 'regel'}" title="${esc(r.tekst)}">${esc(r.kort)}</em>` : '';
+      return `<li class="${r?.fredet ? 'fredet' : ''}"><div><b>${esc(a.art)}</b>${merke}</div><span>${funnTekst(a.n)} · ${esc(aarSpenn(a.fra, a.til))}</span></li>`;
+    }).join('')
     : '<li class="ingen">Ingen fiskefunn registrert. Det betyr ikke at vannet er fisketomt, bare at ingen har rapportert fisk herfra.</li>';
   const kilder = (p.kilder || []).map((k) => tilstand.meta?.kilder?.[k]).filter(Boolean);
   $('arkKilder').textContent = kilder.length ? 'Kilder: ' + kilder.join('; ') : '';
@@ -129,10 +135,46 @@ function visArk(p) {
   $('inaturFjern').hidden = !ink.egen;
 
   visNotater(p);
+  visVaer(p.id);
   const eier = erEier();
   $('inaturSkjema').hidden = !eier;
   $('notatSkjema').hidden = !eier;
   $('nStatus').textContent = '';
+}
+
+/* ---------- Vær ---------- */
+const vaerBuffer = new Map(); // vann-id -> { tid, data }
+const PIL = (grader) => `<span class="vaer-pil" style="transform:rotate(${(grader ?? 0) + 180}deg)">↑</span>`;
+
+function tegnVaer(v) {
+  if (!v) return '<p class="liten">Ingen værdata for dette stedet.</p>';
+  const [ikon, tekst] = vaerKode(v.naa.kode);
+  const fmt = (x, d = 0) => (x == null ? '–' : x.toLocaleString('nb-NO', { maximumFractionDigits: d }));
+  const naa = `<div class="vaer-naa"><span class="vaer-ikon" title="${esc(tekst)}">${ikon}</span><span class="vaer-temp">${fmt(v.naa.temp)}°</span>
+    <div class="vaer-detalj"><b>${fmt(v.naa.vind)} m/s</b> ${PIL(v.naa.fra)} fra ${esc(vindFra(v.naa.fra))} · kast ${fmt(v.naa.kast)}<br>
+    ${v.naa.nedbor ? `${fmt(v.naa.nedbor, 1)} mm nedbør` : 'Opphold'}${v.trykk ? ` · ${v.trykk.hpa} hPa, ${esc(v.trykk.trend)}` : ''}<br>
+    ${v.sol ? `Sol opp ${esc(v.sol.opp)} · ned ${esc(v.sol.ned)}` : ''}</div></div>`;
+  const timer = v.timer.length ? `<div class="vaer-timer">${v.timer.map((t) => `<div>${esc(t.tid)}<b>${vaerKode(t.kode)[0]} ${fmt(t.temp)}°</b>${fmt(t.vind)} m/s ${PIL(t.fra)}</div>`).join('')}</div>` : '';
+  return naa + timer + '<p class="vaer-kilde">Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> / MET Norway</p>';
+}
+
+async function visVaer(id) {
+  const boks = $('arkVaer');
+  const f = finn(id);
+  if (!f) return;
+  const b = vaerBuffer.get(id);
+  if (b && Date.now() - b.tid < 30 * 60 * 1000) { boks.innerHTML = tegnVaer(vaerOppsummering(b.data, lokalTidOslo())); return; }
+  boks.innerHTML = '<p class="liten">Henter vær …</p>';
+  try {
+    f._punkt ||= punktIVann(f.geometry);
+    const r = await fetch(vaerUrl(f._punkt[0], f._punkt[1]));
+    if (!r.ok) throw new Error(String(r.status));
+    const data = await r.json();
+    vaerBuffer.set(id, { tid: Date.now(), data });
+    if (tilstand.valgt === id) boks.innerHTML = tegnVaer(vaerOppsummering(data, lokalTidOslo()));
+  } catch {
+    if (tilstand.valgt === id) boks.innerHTML = '<p class="liten">Fikk ikke hentet været akkurat nå.</p>';
+  }
 }
 
 function visNotater(p) {
@@ -253,9 +295,35 @@ $('notatFilter').addEventListener('click', (e) => {
 /* ---------- Kartlaget «Tur» ---------- */
 const TUR_ZOOM = 13; // turmål vises fra denne zoomen, stier alltid
 const TUR_VALG = 'fiskelykke.tur';
-const turStier = L.layerGroup();
-const turPunkter = L.layerGroup();
+const TUR_SKJULT = 'fiskelykke.turSkjult';
+const turLag = new Map(); // kategori ('rute', 'parkering', …) -> layerGroup
 let turLastet = null;
+let turSkjult = new Set();
+try { turSkjult = new Set(JSON.parse(localStorage.getItem(TUR_SKJULT) || '[]')); } catch { /* tomt */ }
+
+function lagFor(kat) {
+  if (!turLag.has(kat)) turLag.set(kat, L.layerGroup());
+  return turLag.get(kat);
+}
+
+function tegnTurValg() {
+  const kat = ['rute', ...Object.keys(TURMAL)].filter((k) => turLag.has(k));
+  $('turValg').innerHTML = kat.map((k) => {
+    const n = turLag.get(k).getLayers().length;
+    const [ikon, navn] = k === 'rute' ? ['🥾', 'Turstier'] : [TURMAL[k].ikon, TURMAL[k].navn];
+    return `<button type="button" data-kat="${k}" aria-pressed="${!turSkjult.has(k)}" title="${esc(navn)} (${n})" aria-label="${esc(navn)}">${ikon}<span>${n}</span></button>`;
+  }).join('');
+}
+
+$('turValg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-kat]');
+  if (!b) return;
+  const k = b.dataset.kat;
+  if (turSkjult.has(k)) turSkjult.delete(k); else turSkjult.add(k);
+  b.setAttribute('aria-pressed', String(!turSkjult.has(k)));
+  try { localStorage.setItem(TUR_SKJULT, JSON.stringify([...turSkjult])); } catch { /* privat modus */ }
+  oppdaterTur();
+});
 
 async function lastTur() {
   if (!turLastet) {
@@ -264,18 +332,19 @@ async function lastTur() {
         const p = f.properties;
         if (p.kat === 'rute') {
           L.geoJSON(f, { style: { color: '#E2574C', weight: 3, opacity: 0.85, dashArray: '6 5' } })
-            .bindPopup(turPopup(p)).addTo(turStier);
+            .bindPopup(turPopup(p)).addTo(lagFor('rute'));
         } else {
           const [lon, lat] = f.geometry.coordinates;
           const t = TURMAL[p.kat] || { ikon: '📍', navn: 'Turmål' };
           L.marker([lat, lon], {
             icon: L.divIcon({ className: 'turmal-boks', html: `<div class="turmal">${t.ikon}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
             title: p.navn ? `${t.navn}: ${p.navn}` : t.navn, keyboard: false,
-          }).bindPopup(turPopup(p)).addTo(turPunkter);
+          }).bindPopup(turPopup(p)).addTo(lagFor(p.kat));
         }
       }
       const m = d.meta || {};
       if (m.laget) $('turInfo').textContent = `Sist oppdatert ${m.laget.slice(0, 10)}: ${m.turmal} turmål og ${m.ruter} stier.`;
+      tegnTurValg();
       return true;
     }).catch(() => { turLastet = null; return false; });
   }
@@ -285,9 +354,12 @@ async function lastTur() {
 function oppdaterTur() {
   const paa = $('turBtn').getAttribute('aria-pressed') === 'true';
   $('lgTur').hidden = !paa;
-  if (!paa) { kart.removeLayer(turStier); kart.removeLayer(turPunkter); return; }
-  if (!kart.hasLayer(turStier)) kart.addLayer(turStier);
-  if (kart.getZoom() >= TUR_ZOOM) { if (!kart.hasLayer(turPunkter)) kart.addLayer(turPunkter); } else kart.removeLayer(turPunkter);
+  $('turValg').hidden = !paa || !turLag.size;
+  const naer = kart.getZoom() >= TUR_ZOOM;
+  for (const [k, lag] of turLag) {
+    const vis = paa && !turSkjult.has(k) && (k === 'rute' || naer);
+    if (vis) { if (!kart.hasLayer(lag)) kart.addLayer(lag); } else kart.removeLayer(lag);
+  }
 }
 kart.on('zoomend', oppdaterTur);
 
@@ -337,7 +409,7 @@ async function start() {
   tilstand.meta = vann.value.meta || null;
   if (tilstand.meta?.laget) $('dataInfo').textContent = `Sist oppdatert ${tilstand.meta.laget.slice(0, 10)}: ${tilstand.meta.antallVann} vann og ${tilstand.meta.antallFunn} fiskefunn.`;
   const arter = alleArter(tilstand.vann);
-  $('artValg').insertAdjacentHTML('beforeend', arter.map((a) => `<option value="${esc(a.art)}">${esc(a.art)} (${a.vann})</option>`).join(''));
+  $('artValg').insertAdjacentHTML('beforeend', arter.map((a) => `<option value="${esc(a.art)}">${esc(a.art)} (${a.vann})${ARTSREGLER[a.art]?.fredet ? ' – fredet' : ''}</option>`).join(''));
   $('artListe').innerHTML = arter.map((a) => `<option value="${esc(a.art.toLowerCase())}">`).join('');
   tegn();
   try { if (localStorage.getItem(TUR_VALG)) settTur(true); } catch { /* privat modus */ }

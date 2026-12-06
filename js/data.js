@@ -216,3 +216,77 @@ export function turPopup(p) {
   const navn = p.navn && p.navn !== t.navn ? `<br>${esc(p.navn)}` : '';
   return `<b>${t.ikon} ${esc(t.navn)}</b>${navn}<br>${esc(avstandTekst(p.m, p.vannNavn))}<br><small>Kilde: ${esc(p.kilde)}</small>`;
 }
+
+/* ---------- Fiskeregler ---------- */
+export const REGLER_URL = 'https://www.statsforvalteren.no/agder/miljo-og-klima/fiskeforvaltning/tema/innlandsfiske/';
+/** Arter med særregler: vises som merke i artslista og i artsvalget. */
+export const ARTSREGLER = {
+  'Ål': { kort: 'Fredet', tekst: 'Fredet – ikke lov å fiske', fredet: true },
+  'Laks': { kort: 'Egne regler', tekst: 'Egne regler for laks og sjøørret', fredet: false },
+};
+
+/* ---------- Vær (Open-Meteo, MET Norway-modeller) ---------- */
+export function vaerUrl(lat, lon) {
+  const q = new URLSearchParams({
+    latitude: lat.toFixed(4), longitude: lon.toFixed(4), models: 'metno_seamless',
+    hourly: 'temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl',
+    daily: 'sunrise,sunset', timezone: 'Europe/Oslo', wind_speed_unit: 'ms', forecast_days: '2',
+  });
+  return `https://api.open-meteo.com/v1/forecast?${q}`;
+}
+
+/** WMO-værkode → [ikon, tekst]. */
+export function vaerKode(k) {
+  if (k === 0) return ['☀️', 'Klart'];
+  if (k === 1 || k === 2) return ['🌤️', 'Lettskyet'];
+  if (k === 3) return ['☁️', 'Overskyet'];
+  if (k === 45 || k === 48) return ['🌫️', 'Tåke'];
+  if (k >= 51 && k <= 57) return ['🌦️', 'Yr'];
+  if ((k >= 61 && k <= 67) || (k >= 80 && k <= 82)) return ['🌧️', 'Regn'];
+  if ((k >= 71 && k <= 77) || k === 85 || k === 86) return ['🌨️', 'Snø'];
+  if (k >= 95) return ['⛈️', 'Torden'];
+  return ['🌡️', ''];
+}
+
+/** Vindretning (grader, hvor vinden kommer fra) → «SV». */
+export function vindFra(grader) {
+  if (grader == null) return '';
+  return ['N', 'NØ', 'Ø', 'SØ', 'S', 'SV', 'V', 'NV'][Math.round(((grader % 360) + 360) % 360 / 45) % 8];
+}
+
+/**
+ * Gjør Open-Meteo-svaret om til det appen viser. Tider er lokal tid (timezone=Europe/Oslo),
+ * «naa» sammenlignes som tekst «YYYY-MM-DDTHH:00».
+ */
+export function vaerOppsummering(j, naaLokal) {
+  const h = j?.hourly;
+  if (!h?.time?.length) return null;
+  const time = naaLokal.slice(0, 13) + ':00';
+  let i = h.time.findIndex((t) => t >= time);
+  if (i < 0) i = h.time.length - 1;
+  const rad = (k) => ({
+    tid: h.time[k].slice(11, 16),
+    temp: h.temperature_2m?.[k], nedbor: h.precipitation?.[k], kode: h.weather_code?.[k],
+    vind: h.wind_speed_10m?.[k], kast: h.wind_gusts_10m?.[k], fra: h.wind_direction_10m?.[k],
+  });
+  const timer = [];
+  for (let k = i + 3; k < h.time.length && timer.length < 4; k += 3) timer.push(rad(k));
+  const p0 = h.pressure_msl?.[i], p3 = h.pressure_msl?.[Math.min(i + 3, h.time.length - 1)];
+  let trend = '';
+  if (p0 != null && p3 != null) trend = p3 - p0 >= 1 ? 'stigende' : p0 - p3 >= 1 ? 'fallende' : 'stabilt';
+  const dag = naaLokal.slice(0, 10);
+  const di = j.daily?.time?.indexOf(dag) ?? -1;
+  return {
+    naa: rad(i), timer,
+    trykk: p0 != null ? { hpa: Math.round(p0), trend } : null,
+    sol: di >= 0 ? { opp: j.daily.sunrise?.[di]?.slice(11, 16), ned: j.daily.sunset?.[di]?.slice(11, 16) } : null,
+  };
+}
+
+/** Lokal tid i Norge som «YYYY-MM-DDTHH:MM». */
+export function lokalTidOslo(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+}

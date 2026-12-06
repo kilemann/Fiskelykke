@@ -1,5 +1,10 @@
 # Endringslogg – Fiskelykke
 
+## [0.4.0] – 2026-12-06
+- Vær ved vannet i infoarket: temperatur, vind og vindkast med retning, nedbør, lufttrykk med trend, sol opp/ned og de neste 12 timene. Fra Open-Meteo med MET Norways modeller (CC BY 4.0). Hentes bare når et vann åpnes, og gjenbrukes i 30 min.
+- Fiskeregler: ål merkes «Fredet» i artslista og «– fredet» i artsvalget. Regelboks i infoarket (ål fredet, levende fisk som agn forbudt, egne regler for laks og sjøørret) med lenke til Statsforvalteren i Agder.
+- Turlaget: rad nederst for å velge hvilke typer turmål og stier som vises. Valget huskes på enheten.
+
 ## [0.3.1] – 2026-12-06
 - Stibobler: navnet «Ukjent» og Turrutebasens interne løpenumre (F_…) vises ikke, «Merking: JA» vises som «Merket sti».
 - Samme opprydding i `tools/build_tur.py`.

@@ -144,3 +144,33 @@ button { cursor: pointer; }
 .leaflet-popup-content { margin: 10px 12px; font: 14px/1.45 'Barlow', sans-serif; }
 .leaflet-popup-content small { color: var(--muted); }
 .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+
+/* Vær */
+.vaer { background: var(--panel-2); border-radius: 10px; padding: 8px 10px; }
+.vaer-naa { display: flex; align-items: center; gap: 10px; }
+.vaer-ikon { font-size: 30px; line-height: 1; }
+.vaer-temp { font: 700 26px/1 'Barlow Semi Condensed', sans-serif; }
+.vaer-detalj { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+.vaer-detalj b { color: var(--text); font-weight: 600; }
+.vaer-timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.vaer-timer b { display: block; color: var(--text); font-size: 14px; }
+.vaer-pil { display: inline-block; }
+.vaer-kilde { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
+.vaer-kilde a { color: var(--muted); }
+
+/* Artsregler */
+.merke { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
+.merke.fredet { background: var(--danger); color: #2a0b07; }
+.merke.regel { border: 1px solid var(--notat); color: var(--notat); font-weight: 600; }
+.regler { margin-top: 10px; border-left: 3px solid var(--danger); background: rgba(255,122,107,.08); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; }
+.regler ul { margin: 3px 0 4px; padding-left: 18px; }
+.regler a { color: var(--accent); font-size: 13px; }
+
+/* Velg turmålstyper */
+.tur-valg { position: fixed; left: 10px; right: 64px; bottom: calc(50px + var(--safe-b)); z-index: 900; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.tur-valg[hidden] { display: none; }
+.tur-valg::-webkit-scrollbar { display: none; }
+.tur-valg button { flex: none; height: 32px; min-width: 38px; padding: 0 8px; border-radius: 999px; border: 1.5px solid #E2574C; background: rgba(255,255,255,.95); font-size: 15px; line-height: 1; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.tur-valg button[aria-pressed="false"] { background: rgba(14,31,36,.85); border-color: var(--line); opacity: .55; filter: grayscale(1); }
+.tur-valg button span { font: 600 11.5px 'Barlow', sans-serif; color: #333; margin-left: 3px; }
+.tur-valg button[aria-pressed="false"] span { color: var(--muted); }

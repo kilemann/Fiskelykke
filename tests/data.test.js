@@ -150,3 +150,43 @@ test('turmål: avstandstekst og boble med escapet innhold', async () => {
   assert.ok(!/Ukjent|F_2018|JA/.test(ukjent));
   for (const k of ['parkering', 'gapahuk', 'bal', 'utsikt', 'bad', 'hytte', 'rasteplass', 'toalett', 'teltplass', 'servering', 'brygge', 'topp']) assert.ok(TURMAL[k], k);
 });
+
+test('artsregler: ål er fredet, laks har egne regler', async () => {
+  const { ARTSREGLER, REGLER_URL } = await import('../js/data.js');
+  assert.equal(ARTSREGLER['Ål'].fredet, true);
+  assert.match(ARTSREGLER['Ål'].tekst, /ikke lov å fiske/);
+  assert.equal(ARTSREGLER['Abbor'], undefined);
+  assert.match(REGLER_URL, /^https:\/\/www\.statsforvalteren\.no\/agder\//);
+});
+
+test('vær: URL, koder, vindretning og oppsummering', async () => {
+  const { vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo } = await import('../js/data.js');
+  const u = new URL(vaerUrl(58.123456, 8.0));
+  assert.equal(u.searchParams.get('latitude'), '58.1235');
+  assert.equal(u.searchParams.get('models'), 'metno_seamless');
+  assert.equal(u.searchParams.get('wind_speed_unit'), 'ms');
+  assert.deepEqual(vaerKode(0), ['☀️', 'Klart']);
+  assert.equal(vaerKode(63)[1], 'Regn');
+  assert.equal(vaerKode(81)[1], 'Regn');
+  assert.equal(vindFra(225), 'SV');
+  assert.equal(vindFra(359), 'N');
+  assert.equal(vindFra(null), '');
+  const tider = Array.from({ length: 24 }, (_, k) => `2026-12-07T${String(k).padStart(2, '0')}:00`);
+  const j = {
+    hourly: {
+      time: tider, temperature_2m: tider.map((_, k) => k), precipitation: tider.map(() => 0.2),
+      weather_code: tider.map(() => 3), wind_speed_10m: tider.map(() => 4), wind_gusts_10m: tider.map(() => 9),
+      wind_direction_10m: tider.map(() => 200), pressure_msl: tider.map((_, k) => 1000 + k * 0.5),
+    },
+    daily: { time: ['2026-12-07'], sunrise: ['2026-12-07T09:12'], sunset: ['2026-12-07T15:31'] },
+  };
+  const v = vaerOppsummering(j, '2026-12-07T10:41');
+  assert.equal(v.naa.tid, '10:00');
+  assert.equal(v.naa.temp, 10);
+  assert.deepEqual(v.timer.map((t) => t.tid), ['13:00', '16:00', '19:00', '22:00']);
+  assert.deepEqual(v.trykk, { hpa: 1005, trend: 'stigende' });
+  assert.deepEqual(v.sol, { opp: '09:12', ned: '15:31' });
+  assert.equal(vaerOppsummering({}, '2026-12-07T10:00'), null);
+  assert.equal(lokalTidOslo(new Date('2026-07-01T10:30:00Z')), '2026-07-01T12:30');
+  assert.equal(lokalTidOslo(new Date('2026-12-07T23:30:00Z')), '2026-12-08T00:30');
+});

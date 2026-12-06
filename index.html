@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=0.3.1">
+  <link rel="stylesheet" href="css/app.css?v=0.4.0">
 </head>
 <body>
   <header class="topbar">
@@ -39,6 +39,7 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7.5" fill="none"/></svg>
     </button>
   </div>
+  <div class="tur-valg" id="turValg" hidden role="group" aria-label="Velg hva turlaget viser"></div>
   <p class="status" id="status" role="status">Laster vann …</p>
   <div class="tegnforklaring" aria-hidden="true">
     <span><i class="lg lg-fisk"></i>Fiskefunn</span><span><i class="lg lg-tom"></i>Ingen funn</span><span><i class="lg lg-notat"></i>Notat</span><span class="lg-tur" hidden id="lgTur"><i class="lg lg-rute"></i>Tursti</span>
@@ -53,9 +54,21 @@
       <button type="button" class="ai-close" id="arkLukk" aria-label="Lukk">✕</button>
     </div>
     <div class="ark-innhold">
+      <h3>Vær ved vannet</h3>
+      <div class="vaer" id="arkVaer"></div>
+
       <h3>Registrerte fiskearter</h3>
       <ul class="arter" id="arkArter"></ul>
       <p class="liten" id="arkKilder"></p>
+      <div class="regler">
+        <b>Fiskeregler</b>
+        <ul>
+          <li><b>Ål er fredet</b>: alt fiske etter ål er forbudt.</li>
+          <li>Levende fisk som agn er forbudt.</li>
+          <li>Laks og sjøørret har egne regler.</li>
+        </ul>
+        <a id="reglerLenke" target="_blank" rel="noopener">Regler for innlandsfiske i Agder (Statsforvalteren) ↗</a>
+      </div>
 
       <h3>Fiskekort</h3>
       <a class="knapp" id="arkInatur" target="_blank" rel="noopener">Fiskekort på iNatur ↗</a>
@@ -94,8 +107,11 @@
         <li>Lenken i adressefeltet peker på vannet du har åpent, så du kan dele den.</li>
       </ul>
       <h3>Turmål og turstier</h3>
-      <p>Knappen med fjell og flagg slår på kartlaget <b>Tur</b>: merkede turstier og turmål som parkering, gapahuk, bålplass, utsiktspunkt, badeplass, hytte, rasteplass, toalett, teltplass, servering, brygge og topper. Turmålene vises når du har zoomet inn. Trykk på et turmål eller en sti for å se mer.</p>
+      <p>Knappen med fjell og flagg slår på kartlaget <b>Tur</b>: merkede turstier og turmål som parkering, gapahuk, bålplass, utsiktspunkt, badeplass, hytte, rasteplass, toalett, teltplass, servering, brygge og topper. Turmålene vises når du har zoomet inn. Trykk på et turmål eller en sti for å se mer. Når laget er på, kan du velge hvilke typer som vises i raden nederst.</p>
       <p>Bare turmål innen 500 m fra et vann er med (parkering innen 1 km), og stier som kommer innen 500 m. Kilder: Kartverkets Turrutebasen og OpenStreetMap. Laget lastes bare ned når du slår det på. <span id="turInfo"></span></p>
+      <h3>Vær og fiskeregler</h3>
+      <p>Været for vannet du har åpnet kommer fra <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> med MET Norways værmodeller (CC BY 4.0): temperatur, vind og vindkast, nedbør, lufttrykk med trend og sola i dag. Hentes bare når du åpner et vann.</p>
+      <p>Ål er fredet, og levende fisk som agn er forbudt. Laks og sjøørret har egne regler. Sjekk alltid reglene på fiskekortet for vannet.</p>
       <h3>Om dataene</h3>
       <p>Fiskefunnene kommer fra GBIF, som samler data fra blant annet Artskart (Artsdatabanken) og NINAs register over fisk i innsjøer. Et funn regnes til et vann når det ligger i vannet eller inntil 60 m fra bredden. Funn med posisjonsusikkerhet over 500 m er ikke med.</p>
       <p><b>Ingen registrerte funn betyr ikke at vannet er fisketomt</b>, bare at ingen har rapportert fisk derfra.</p>
@@ -115,6 +131,7 @@
       </details>
       <h3>Versjoner</h3>
       <div class="ai-vlog">
+        <b>v0.4.0</b><span>Vær ved vannet (Open-Meteo/MET), fiskeregler med varsel om at ål er fredet, og valg av hvilke turmål som vises.</span>
         <b>v0.3.1</b><span>Ryddigere stibobler: ingen «Ukjent», interne løpenumre eller «Merking: JA».</span>
         <b>v0.3.0</b><span>Nytt kartlag «Tur»: merkede turstier og turmål (parkering, gapahuk, bålplass, utsikt, badeplass, hytte m.m.) nær vannene, fra Kartverkets Turrutebasen og OpenStreetMap.</span>
         <b>v0.2.3</b><span>Posisjonsknappen ligger over zoomknappene, så + og − ikke er skjult.</span>
@@ -128,7 +145,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=0.3.1"></script>
+  <script type="module" src="js/app.js?v=0.4.0"></script>
   <script>
 /* Info-vindu: (i) åpner, ✕, klikk utenfor eller Esc lukker */
 (function(){
