@@ -193,12 +193,12 @@ test('vær: URL, koder, vindretning og oppsummering', async () => {
 
 test('fiskeregler per vann: ål og laks bare når de er registrert', async () => {
   const { reglerFor } = await import('../js/data.js');
-  assert.deepEqual(reglerFor([{ art: 'Abbor' }]), ['Levende fisk som agn er forbudt.']);
+  assert.deepEqual(reglerFor([{ art: 'Abbor' }]), []);
   const r = reglerFor([{ art: 'Ål' }, { art: 'Laks' }]);
-  assert.equal(r.length, 3);
+  assert.equal(r.length, 2);
   assert.match(r[0], /Ål er fredet/);
-  assert.match(r[2], /Laks og sjøørret/);
-  assert.equal(reglerFor().length, 1);
+  assert.match(r[1], /Laks og sjøørret/);
+  assert.deepEqual(reglerFor(), []);
 });
 
 test('turstier: farge og tekst etter gradering', async () => {

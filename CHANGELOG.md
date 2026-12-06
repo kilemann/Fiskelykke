@@ -1,5 +1,9 @@
 # Endringslogg – Fiskelykke
 
+## [0.5.1] – 2026-12-06
+- Regelboksen i infoarket vises bare på vann der ål eller laks er registrert, og bare med regelen som gjelder.
+- Generelle fiskeregler (fiskekort, levende fisk som agn, ål, laks/sjøørret) og lenke til Statsforvalteren står i info-vinduet (i).
+
 ## [0.5.0] – 2026-12-06
 - Turstier er av som standard og ligger sist i valgraden (🥾). Valget lagres under ny nøkkel, så alle starter med stiene av.
 - Turstier farges etter gradering fra Turrutebasen: grønn enkel, blå middels, rød krevende, svart ekspert. Ikke graderte er oransje stiplet. Tegnforklaring for stiene vises når de er på.

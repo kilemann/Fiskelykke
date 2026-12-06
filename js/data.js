@@ -236,12 +236,11 @@ export const ARTSREGLER = {
   'Laks': { kort: 'Egne regler', tekst: 'Egne regler for laks og sjøørret', fredet: false },
 };
 
-/** Fiskeregler som gjelder for dette vannet: ål og laks bare der artene er registrert. */
+/** Særregler for dette vannet (ål, laks). Tom liste = ingen regelboks; generelle regler står under (i). */
 export function reglerFor(arter = []) {
   const har = (art) => arter.some((a) => a.art === art);
   return [
     har('Ål') ? '<b>Ål er fredet</b>: alt fiske etter ål er forbudt.' : null,
-    'Levende fisk som agn er forbudt.',
     har('Laks') ? 'Laks og sjøørret har egne regler.' : null,
   ].filter(Boolean);
 }

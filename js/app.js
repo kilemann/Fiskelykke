@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.5.0';
+import { VERSION } from './version.js?v=0.5.1';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
   ARTSREGLER, REGLER_URL, reglerFor, stiFarge, GRADERING, IKKE_GRADERT, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
-} from './data.js?v=0.5.0';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.5.0';
+} from './data.js?v=0.5.1';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.5.1';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
@@ -14,6 +14,7 @@ const PRIKK_ZOOM = 14; // under dette: prikker. Fra dette: fiskemerke med antall
 $('version').textContent = 'v' + VERSION;
 $('versionTop').textContent = 'v' + VERSION;
 $('reglerLenke').href = REGLER_URL;
+$('reglerLenkeInfo').href = REGLER_URL;
 
 const tilstand = { vann: [], meta: null, notater: [], lenker: {}, valgt: null, art: '', sok: '', bareNotater: false };
 
@@ -125,7 +126,9 @@ function visArk(p) {
     : '<li class="ingen">Ingen fiskefunn registrert. Det betyr ikke at vannet er fisketomt, bare at ingen har rapportert fisk herfra.</li>';
   const kilder = (p.kilder || []).map((k) => tilstand.meta?.kilder?.[k]).filter(Boolean);
   $('arkKilder').textContent = kilder.length ? 'Kilder: ' + kilder.join('; ') : '';
-  $('arkRegler').innerHTML = reglerFor(arter).map((r) => `<li>${r}</li>`).join('');
+  const regler = reglerFor(arter);
+  $('arkRegler').innerHTML = regler.map((r) => `<li>${r}</li>`).join('');
+  $('arkReglerBoks').hidden = !regler.length;
 
   const ink = inaturLenke(p, tilstand.lenker);
   const a = $('arkInatur');

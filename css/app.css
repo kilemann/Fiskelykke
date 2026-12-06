@@ -166,6 +166,7 @@ button { cursor: pointer; }
 .merke.fredet { background: var(--danger); color: #2a0b07; }
 .merke.regel { border: 1px solid var(--notat); color: var(--notat); font-weight: 600; }
 .regler { margin-top: 10px; border-left: 3px solid var(--danger); background: rgba(255,122,107,.08); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; }
+.regler[hidden] { display: none; }
 .regler ul { margin: 3px 0 4px; padding-left: 18px; }
 .regler a { color: var(--accent); font-size: 13px; }
 

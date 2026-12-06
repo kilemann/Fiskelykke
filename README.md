@@ -1,4 +1,4 @@
-# Fiskelykke v0.5.0
+# Fiskelykke v0.5.1
 
 Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, lenke til fiskekort på iNatur og egne fiskenotater som alle kan lese.
 
@@ -25,6 +25,7 @@ Workflowen **Bygg vanndata** kjører den 3. hver måned, når uttrekket endres, 
 `npm test` (Node 22 + Python 3).
 
 ## Versjoner
+- 0.5.1 – Regelboks bare på vann det gjelder; generelle regler under (i).
 - 0.5.0 – Turstier av som standard og farget etter gradering. Ål-regel bare der ål finnes.
 - 0.4.0 – Vær, fiskeregler (ål fredet) og valg av turmålstyper.
 - 0.3.1 – Ryddigere stibobler.

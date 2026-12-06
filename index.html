@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=0.5.0">
+  <link rel="stylesheet" href="css/app.css?v=0.5.1">
 </head>
 <body>
   <header class="topbar">
@@ -62,7 +62,7 @@
       <h3>Registrerte fiskearter</h3>
       <ul class="arter" id="arkArter"></ul>
       <p class="liten" id="arkKilder"></p>
-      <div class="regler">
+      <div class="regler" id="arkReglerBoks" hidden>
         <b>Fiskeregler</b>
         <ul id="arkRegler"></ul>
         <a id="reglerLenke" target="_blank" rel="noopener">Regler for innlandsfiske i Agder (Statsforvalteren) ↗</a>
@@ -107,10 +107,17 @@
       <h3>Turmål og turstier</h3>
       <p>Knappen med fjell og flagg slår på kartlaget <b>Tur</b>: merkede turstier og turmål som parkering, gapahuk, bålplass, utsiktspunkt, badeplass, hytte, rasteplass, toalett, teltplass, servering, brygge og topper. Turmålene vises når du har zoomet inn. Trykk på et turmål eller en sti for å se mer. Når laget er på, kan du velge hvilke typer som vises i raden nederst. Turstiene (🥾, sist i raden) er av som standard. Slår du dem på, får de farge etter gradering: grønn enkel, blå middels, rød krevende, svart ekspert og oransje ikke gradert.</p>
       <p>Bare turmål innen 500 m fra et vann er med (parkering innen 1 km), og stier som kommer innen 500 m. Kilder: Kartverkets Turrutebasen og OpenStreetMap. Laget lastes bare ned når du slår det på. <span id="turInfo"></span></p>
-      <h3>Vær og fiskeregler</h3>
+      <h3>Fiskeregler</h3>
+      <ul>
+        <li>Fiske i ferskvann krever som regel fiskekort fra den som eier fisket. Sjekk reglene på fiskekortet for vannet.</li>
+        <li>Levende fisk som agn er forbudt.</li>
+        <li>Ål er fredet: alt fiske etter ål er forbudt.</li>
+        <li>Laks og sjøørret har egne regler.</li>
+      </ul>
+      <p>Infoarket for et vann viser en regelboks bare der ål eller laks er registrert. <a id="reglerLenkeInfo" target="_blank" rel="noopener">Regler for innlandsfiske i Agder (Statsforvalteren) ↗</a></p>
+      <h3>Vær</h3>
       <p>Været for vannet du har åpnet kommer fra <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> med MET Norways værmodeller (CC BY 4.0): temperatur, vind og vindkast, nedbør, lufttrykk med trend og sola i dag. Hentes bare når du åpner et vann.</p>
-      <p>Regelboksen i infoarket viser at levende fisk som agn er forbudt. Er ål registrert i vannet, står det at ål er fredet, og er laks registrert, at laks og sjøørret har egne regler. Sjekk alltid reglene på fiskekortet for vannet.</p>
-      <h3>Om dataene</h3>
+            <h3>Om dataene</h3>
       <p>Fiskefunnene kommer fra GBIF, som samler data fra blant annet Artskart (Artsdatabanken) og NINAs register over fisk i innsjøer. Et funn regnes til et vann når det ligger i vannet eller inntil 60 m fra bredden. Funn med posisjonsusikkerhet over 500 m er ikke med.</p>
       <p><b>Ingen registrerte funn betyr ikke at vannet er fisketomt</b>, bare at ingen har rapportert fisk derfra.</p>
       <p>Innsjøene kommer fra NVEs innsjødatabase (vann over 1 hektar, med navn eller med fiskefunn). Kart © Kartverket. Dataene oppdateres automatisk hver måned. <span id="dataInfo"></span></p>
@@ -129,6 +136,7 @@
       </details>
       <h3>Versjoner</h3>
       <div class="ai-vlog">
+        <b>v0.5.1</b><span>Regelboksen vises bare på vann med ål eller laks. Generelle fiskeregler står her i info-vinduet.</span>
         <b>v0.5.0</b><span>Turstier er av som standard og ligger sist i raden. Slått på får de farge etter gradering. Fiskeregler om ål og laks vises bare på vann der arten er registrert.</span>
         <b>v0.4.0</b><span>Vær ved vannet (Open-Meteo/MET), fiskeregler med varsel om at ål er fredet, og valg av hvilke turmål som vises.</span>
         <b>v0.3.1</b><span>Ryddigere stibobler: ingen «Ukjent», interne løpenumre eller «Merking: JA».</span>
@@ -144,7 +152,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=0.5.0"></script>
+  <script type="module" src="js/app.js?v=0.5.1"></script>
   <script>
 /* Info-vindu: (i) åpner, ✕, klikk utenfor eller Esc lukker */
 (function(){
