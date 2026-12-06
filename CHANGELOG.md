@@ -1,5 +1,11 @@
 # Endringslogg – Fiskelykke
 
+## [0.3.0] – 2026-12-06
+- Nytt kartlag «Tur» (knapp med fjell og flagg): merkede fotruter og turmål nær vannene.
+- Turmål: parkering (≤ 1 km), gapahuk, bålplass, utsiktspunkt, badeplass, hytte, rasteplass, toalett, teltplass, servering, brygge, topper (≤ 500 m).
+- Kilder: Kartverket Turrutebasen (WFS) og OpenStreetMap (Overpass). Bygges av Action i `data/tur.geojson`, lastes bare når laget slås på.
+- Laget huskes på enheten.
+
 ## [0.2.3] – 2026-12-04
 - Posisjonsknappen er flyttet opp over zoomknappene (+/−), som den dekket.
 

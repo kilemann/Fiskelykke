@@ -1,4 +1,4 @@
-# Fiskelykke v0.2.3
+# Fiskelykke v0.3.0
 
 Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, lenke til fiskekort på iNatur og egne fiskenotater som alle kan lese.
 
@@ -9,6 +9,7 @@ Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, len
 |---|---|---|
 | Innsjøer | NVE Innsjødatabase (lag 5, `vatnlnr`) | `tools/build_data.py` via GitHub Action |
 | Fiskefunn | GBIF (Artskart/Artsdatabanken, NINA m.fl.) | samme, koblet til vannet funnet ligger i (≤ 60 m fra bredden) |
+| Turmål og turstier | Kartverket Turrutebasen, OpenStreetMap | `tools/build_tur.py` via samme Action → `data/tur.geojson` |
 | Kart | Kartverket topo | direkte i appen |
 | Notater | `data/notater.json` | skrives fra appen med eierens GitHub-nøkkel |
 | iNatur-lenker | `data/inatur.json` | samme |
@@ -23,6 +24,7 @@ Workflowen **Bygg vanndata** kjører den 3. hver måned, når uttrekket endres, 
 `npm test` (Node 22 + Python 3).
 
 ## Versjoner
+- 0.3.0 – Kartlaget «Tur» med turstier og turmål.
 - 0.2.3 – Posisjonsknappen dekker ikke lenger zoomknappene.
 - 0.2.2 – Fiskemerkene kommer senere i innzoomingen (zoom 14).
 - 0.2.1 – Nettleseren henter ny kode ved ny versjon.

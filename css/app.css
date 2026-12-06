@@ -132,3 +132,15 @@ button { cursor: pointer; }
 .fiskemerke.med-notat { border-color: #FFC857; }
 .fiskemerke.bare-notat { width: 26px; padding: 0; justify-content: center; border-color: #FFC857; }
 .fiskemerke.bare-notat svg { width: 15px; height: 15px; fill: none; stroke: #FFC857; stroke-width: 1.6; }
+
+/* Kartlaget «Tur» */
+.fab[aria-pressed="true"] { background: #E2574C; border-color: #E2574C; color: #fff; }
+.lg-rute { background: none; border-top: 3px dashed #E2574C; height: 0; width: 14px; border-radius: 0; vertical-align: 3px; }
+.lg-tur[hidden] { display: none; }
+.turmal-boks { background: none; border: 0; }
+.turmal { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1;
+  background: rgba(255,255,255,.92); border: 1.5px solid #E2574C; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+.leaflet-popup-content { margin: 10px 12px; font: 14px/1.45 'Barlow', sans-serif; }
+.leaflet-popup-content small { color: var(--muted); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }

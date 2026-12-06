@@ -1,9 +1,9 @@
-import { VERSION } from './version.js?v=0.2.3';
+import { VERSION } from './version.js?v=0.3.0';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
-  notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann,
-} from './data.js?v=0.2.3';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.2.3';
+  notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
+} from './data.js?v=0.3.0';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
@@ -250,6 +250,61 @@ $('notatFilter').addEventListener('click', (e) => {
   tegn();
 });
 
+/* ---------- Kartlaget «Tur» ---------- */
+const TUR_ZOOM = 13; // turmål vises fra denne zoomen, stier alltid
+const TUR_VALG = 'fiskelykke.tur';
+const turStier = L.layerGroup();
+const turPunkter = L.layerGroup();
+let turLastet = null;
+
+async function lastTur() {
+  if (!turLastet) {
+    turLastet = hent(`data/tur.geojson?v=${VERSION}`).then((d) => {
+      for (const f of d.features || []) {
+        const p = f.properties;
+        if (p.kat === 'rute') {
+          L.geoJSON(f, { style: { color: '#E2574C', weight: 3, opacity: 0.85, dashArray: '6 5' } })
+            .bindPopup(turPopup(p)).addTo(turStier);
+        } else {
+          const [lon, lat] = f.geometry.coordinates;
+          const t = TURMAL[p.kat] || { ikon: '📍', navn: 'Turmål' };
+          L.marker([lat, lon], {
+            icon: L.divIcon({ className: 'turmal-boks', html: `<div class="turmal">${t.ikon}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
+            title: p.navn ? `${t.navn}: ${p.navn}` : t.navn, keyboard: false,
+          }).bindPopup(turPopup(p)).addTo(turPunkter);
+        }
+      }
+      const m = d.meta || {};
+      if (m.laget) $('turInfo').textContent = `Sist oppdatert ${m.laget.slice(0, 10)}: ${m.turmal} turmål og ${m.ruter} stier.`;
+      return true;
+    }).catch(() => { turLastet = null; return false; });
+  }
+  return turLastet;
+}
+
+function oppdaterTur() {
+  const paa = $('turBtn').getAttribute('aria-pressed') === 'true';
+  $('lgTur').hidden = !paa;
+  if (!paa) { kart.removeLayer(turStier); kart.removeLayer(turPunkter); return; }
+  if (!kart.hasLayer(turStier)) kart.addLayer(turStier);
+  if (kart.getZoom() >= TUR_ZOOM) { if (!kart.hasLayer(turPunkter)) kart.addLayer(turPunkter); } else kart.removeLayer(turPunkter);
+}
+kart.on('zoomend', oppdaterTur);
+
+async function settTur(paa) {
+  $('turBtn').setAttribute('aria-pressed', String(paa));
+  try { localStorage.setItem(TUR_VALG, paa ? '1' : ''); } catch { /* privat modus */ }
+  if (paa) {
+    $('status').textContent = 'Laster turmål …';
+    const ok = await lastTur();
+    $('status').textContent = ok ? (kart.getZoom() < TUR_ZOOM ? 'Zoom inn for å se turmålene' : '') : 'Turdataene er ikke klare ennå.';
+    if (!ok) { $('turBtn').setAttribute('aria-pressed', 'false'); }
+    else if (kart.getZoom() < TUR_ZOOM) setTimeout(() => { if ($('status').textContent.startsWith('Zoom inn')) $('status').textContent = ''; }, 3000);
+  }
+  oppdaterTur();
+}
+$('turBtn').addEventListener('click', () => settTur($('turBtn').getAttribute('aria-pressed') !== 'true'));
+
 /* ---------- Posisjon ---------- */
 let posMerke = null;
 $('posBtn').addEventListener('click', () => {
@@ -285,6 +340,7 @@ async function start() {
   $('artValg').insertAdjacentHTML('beforeend', arter.map((a) => `<option value="${esc(a.art)}">${esc(a.art)} (${a.vann})</option>`).join(''));
   $('artListe').innerHTML = arter.map((a) => `<option value="${esc(a.art.toLowerCase())}">`).join('');
   tegn();
+  try { if (localStorage.getItem(TUR_VALG)) settTur(true); } catch { /* privat modus */ }
   const m = /vann=(\d+)/.exec(location.hash);
   if (m) velg(Number(m[1]), true);
 }

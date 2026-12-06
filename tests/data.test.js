@@ -133,3 +133,17 @@ test('punktIVann havner på vannet, også i C-formet vann og rundt en øy midt i
   const [y3, x3] = punktIVann(m);
   assert.ok(punktIGeom(x3, y3, m));
 });
+
+test('turmål: avstandstekst og boble med escapet innhold', async () => {
+  const { avstandTekst, turPopup, TURMAL } = await import('../js/data.js');
+  assert.equal(avstandTekst(0, 'Lonevann'), 'ved Lonevann');
+  assert.equal(avstandTekst(350, 'Lonevann'), '350 m fra Lonevann');
+  assert.equal(avstandTekst(1000, null), '1 km fra vannet');
+  const h = turPopup({ kat: 'gapahuk', navn: '<Lonehuken>', m: 120, vannNavn: 'Lonevann', kilde: 'OpenStreetMap' });
+  assert.match(h, /🛖 Gapahuk/);
+  assert.match(h, /&lt;Lonehuken&gt;/);
+  assert.match(h, /120 m fra Lonevann/);
+  assert.match(turPopup({ kat: 'rute', navn: null, nr: '12', kilde: 'Turrutebasen' }), /Rute 12/);
+  assert.match(turPopup({ kat: 'rute', navn: 'Lonevannsløypa', nr: '12', merking: 'Rød T', kilde: 'Turrutebasen' }), /Lonevannsløypa<\/b><br>Rute 12<br>Merking: Rød T/);
+  for (const k of ['parkering', 'gapahuk', 'bal', 'utsikt', 'bad', 'hytte', 'rasteplass', 'toalett', 'teltplass', 'servering', 'brygge', 'topp']) assert.ok(TURMAL[k], k);
+});

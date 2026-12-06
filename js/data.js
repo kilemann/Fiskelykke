@@ -175,3 +175,39 @@ export function bboxForGeom(g) {
   walk(g.coordinates);
   return [[y0, x0], [y1, x1]];
 }
+
+/* ---------- Kartlaget «Tur» ---------- */
+export const TURMAL = {
+  parkering: { ikon: '🅿️', navn: 'Parkering' },
+  gapahuk: { ikon: '🛖', navn: 'Gapahuk' },
+  bal: { ikon: '🔥', navn: 'Bålplass' },
+  utsikt: { ikon: '🔭', navn: 'Utsiktspunkt' },
+  bad: { ikon: '🏊', navn: 'Badeplass' },
+  hytte: { ikon: '🏠', navn: 'Hytte' },
+  rasteplass: { ikon: '🪑', navn: 'Rasteplass' },
+  toalett: { ikon: '🚻', navn: 'Toalett' },
+  teltplass: { ikon: '⛺', navn: 'Teltplass' },
+  servering: { ikon: '☕', navn: 'Servering' },
+  brygge: { ikon: '⚓', navn: 'Brygge' },
+  topp: { ikon: '⛰️', navn: 'Topp' },
+};
+
+/** Avstand til vannet som tekst: «ved vannet», «350 m fra Lonevann». */
+export function avstandTekst(m, vannNavn) {
+  const hvor = vannNavn || 'vannet';
+  if (m == null) return '';
+  if (m < 30) return `ved ${hvor}`;
+  return `${m >= 1000 ? (m / 1000).toLocaleString('nb-NO', { maximumFractionDigits: 1 }) + ' km' : m + ' m'} fra ${hvor}`;
+}
+
+/** Innhold i boblen når du trykker på et turmål eller en rute (HTML, alt escapet). */
+export function turPopup(p) {
+  if (p.kat === 'rute') {
+    const tittel = p.navn || (p.nr ? `Rute ${p.nr}` : 'Merket tursti');
+    const linjer = [p.nr && p.navn ? `Rute ${p.nr}` : null, p.merking ? `Merking: ${p.merking}` : null].filter(Boolean);
+    return `<b>🥾 ${esc(tittel)}</b>${linjer.map((l) => `<br>${esc(l)}`).join('')}<br><small>Kilde: ${esc(p.kilde)}</small>`;
+  }
+  const t = TURMAL[p.kat] || { ikon: '📍', navn: 'Turmål' };
+  const navn = p.navn && p.navn !== t.navn ? `<br>${esc(p.navn)}` : '';
+  return `<b>${t.ikon} ${esc(t.navn)}</b>${navn}<br>${esc(avstandTekst(p.m, p.vannNavn))}<br><small>Kilde: ${esc(p.kilde)}</small>`;
+}

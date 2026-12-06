@@ -140,11 +140,11 @@ def bbox_for(geom):
 class Rutenett:
     """Enkel romlig indeks: hvilke innsjøer kan ligge nær et punkt."""
 
-    def __init__(self, vann, celle=0.02):
+    def __init__(self, vann, celle=0.02, pad_m=BREDDE_TOLERANSE_M):
         self.celle = celle
         self.ruter = {}
         mx, my = _meter_per_grad(58.2)
-        self.pad = (BREDDE_TOLERANSE_M / mx, BREDDE_TOLERANSE_M / my)
+        self.pad = (pad_m / mx, pad_m / my)
         for i, v in enumerate(vann):
             x0, y0, x1, y1 = v["_bbox"]
             for cx in range(int((x0 - self.pad[0]) // celle), int((x1 + self.pad[0]) // celle) + 1):

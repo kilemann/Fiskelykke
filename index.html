@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=0.2.3">
+  <link rel="stylesheet" href="css/app.css?v=0.3.0">
 </head>
 <body>
   <header class="topbar">
@@ -32,13 +32,16 @@
 
   <main id="kart" aria-label="Kart over fiskevann"></main>
   <div class="kart-verktoy">
+    <button class="fab" id="turBtn" aria-pressed="false" aria-label="Vis turmål og turstier" title="Turmål og turstier">
+      <svg viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M14 4v6M14 4h5l-1.5 1.5L19 7h-5"/></svg>
+    </button>
     <button class="fab" id="posBtn" aria-label="Vis min posisjon" title="Vis min posisjon">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7.5" fill="none"/></svg>
     </button>
   </div>
   <p class="status" id="status" role="status">Laster vann …</p>
   <div class="tegnforklaring" aria-hidden="true">
-    <span><i class="lg lg-fisk"></i>Fiskefunn</span><span><i class="lg lg-tom"></i>Ingen funn</span><span><i class="lg lg-notat"></i>Notat</span>
+    <span><i class="lg lg-fisk"></i>Fiskefunn</span><span><i class="lg lg-tom"></i>Ingen funn</span><span><i class="lg lg-notat"></i>Notat</span><span class="lg-tur" hidden id="lgTur"><i class="lg lg-rute"></i>Tursti</span>
   </div>
 
   <section class="ark" id="ark" aria-label="Valgt vann" hidden>
@@ -90,6 +93,9 @@
         <li>Søk på navn på vann eller kommune. Siktet nederst viser hvor du er.</li>
         <li>Lenken i adressefeltet peker på vannet du har åpent, så du kan dele den.</li>
       </ul>
+      <h3>Turmål og turstier</h3>
+      <p>Knappen med fjell og flagg slår på kartlaget <b>Tur</b>: merkede turstier og turmål som parkering, gapahuk, bålplass, utsiktspunkt, badeplass, hytte, rasteplass, toalett, teltplass, servering, brygge og topper. Turmålene vises når du har zoomet inn. Trykk på et turmål eller en sti for å se mer.</p>
+      <p>Bare turmål innen 500 m fra et vann er med (parkering innen 1 km), og stier som kommer innen 500 m. Kilder: Kartverkets Turrutebasen og OpenStreetMap. Laget lastes bare ned når du slår det på. <span id="turInfo"></span></p>
       <h3>Om dataene</h3>
       <p>Fiskefunnene kommer fra GBIF, som samler data fra blant annet Artskart (Artsdatabanken) og NINAs register over fisk i innsjøer. Et funn regnes til et vann når det ligger i vannet eller inntil 60 m fra bredden. Funn med posisjonsusikkerhet over 500 m er ikke med.</p>
       <p><b>Ingen registrerte funn betyr ikke at vannet er fisketomt</b>, bare at ingen har rapportert fisk derfra.</p>
@@ -109,6 +115,7 @@
       </details>
       <h3>Versjoner</h3>
       <div class="ai-vlog">
+        <b>v0.3.0</b><span>Nytt kartlag «Tur»: merkede turstier og turmål (parkering, gapahuk, bålplass, utsikt, badeplass, hytte m.m.) nær vannene, fra Kartverkets Turrutebasen og OpenStreetMap.</span>
         <b>v0.2.3</b><span>Posisjonsknappen ligger over zoomknappene, så + og − ikke er skjult.</span>
         <b>v0.2.2</b><span>Fiskemerkene kommer først når du har zoomet lenger inn (zoom 14). Før det vises prikker.</span>
         <b>v0.2.1</b><span>Nettleseren henter alltid ny kode når appen får ny versjon (før kunne gammel kode bli liggende i opptil 10 minutter).</span>
@@ -120,7 +127,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=0.2.3"></script>
+  <script type="module" src="js/app.js?v=0.3.0"></script>
   <script>
 /* Info-vindu: (i) åpner, ✕, klikk utenfor eller Esc lukker */
 (function(){

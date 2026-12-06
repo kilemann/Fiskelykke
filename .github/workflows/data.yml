@@ -1,6 +1,7 @@
 name: Bygg vanndata
 
 # Henter innsjøer (NVE) og fiskefunn (GBIF: Artskart, NINA m.fl.) og lagrer data/vann.geojson.
+# Henter turmål og fotruter (Kartverket Turrutebasen, OpenStreetMap) nær vannene og lagrer data/tur.geojson.
 # Kjører den 3. hver måned, når uttrekket endres, eller manuelt (Actions → Bygg vanndata → Run workflow).
 on:
   schedule:
@@ -10,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "tools/build_data.py"
+      - "tools/build_tur.py"
       - ".github/workflows/data.yml"
 
 permissions:
@@ -31,17 +33,23 @@ jobs:
           python-version: "3.12"
       - name: Tester
         run: python -m unittest discover -s tests -p 'test_*.py'
-      - name: Hent og bygg
+      - name: Hent og bygg vanndata
+        id: vann
+        continue-on-error: true
         run: python tools/build_data.py data/vann.geojson
+      - name: Hent og bygg turdata
+        id: tur
+        continue-on-error: true
+        run: python tools/build_tur.py data/vann.geojson data/tur.geojson
       - name: Lagre hvis endret
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/vann.geojson
+          git add data/vann.geojson data/tur.geojson 2>/dev/null || git add data/vann.geojson
           if git diff --cached --quiet; then
             echo "Ingen endring i data."
           else
-            git commit -m "Vanndata: oppdatert $(date -u +%Y-%m-%d)"
+            git commit -m "Vann- og turdata: oppdatert $(date -u +%Y-%m-%d)"
             git pull --rebase origin main
             git push origin HEAD:main
             # Push med GITHUB_TOKEN starter ikke Pages av seg selv, så be om et nytt bygg.
@@ -49,3 +57,8 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Varsle feil
+        if: steps.vann.outcome == 'failure' || steps.tur.outcome == 'failure'
+        run: |
+          echo "Vann: ${{ steps.vann.outcome }}, tur: ${{ steps.tur.outcome }}"
+          exit 1
