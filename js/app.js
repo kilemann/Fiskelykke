@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.4.0';
+import { VERSION } from './version.js?v=0.5.0';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
-  ARTSREGLER, REGLER_URL, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
-} from './data.js?v=0.4.0';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.4.0';
+  ARTSREGLER, REGLER_URL, reglerFor, stiFarge, GRADERING, IKKE_GRADERT, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
+} from './data.js?v=0.5.0';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.5.0';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
@@ -125,6 +125,7 @@ function visArk(p) {
     : '<li class="ingen">Ingen fiskefunn registrert. Det betyr ikke at vannet er fisketomt, bare at ingen har rapportert fisk herfra.</li>';
   const kilder = (p.kilder || []).map((k) => tilstand.meta?.kilder?.[k]).filter(Boolean);
   $('arkKilder').textContent = kilder.length ? 'Kilder: ' + kilder.join('; ') : '';
+  $('arkRegler').innerHTML = reglerFor(arter).map((r) => `<li>${r}</li>`).join('');
 
   const ink = inaturLenke(p, tilstand.lenker);
   const a = $('arkInatur');
@@ -295,11 +296,11 @@ $('notatFilter').addEventListener('click', (e) => {
 /* ---------- Kartlaget «Tur» ---------- */
 const TUR_ZOOM = 13; // turmål vises fra denne zoomen, stier alltid
 const TUR_VALG = 'fiskelykke.tur';
-const TUR_SKJULT = 'fiskelykke.turSkjult';
+const TUR_SKJULT = 'fiskelykke.turSkjult2'; // v2: turstier er av som standard
 const turLag = new Map(); // kategori ('rute', 'parkering', …) -> layerGroup
 let turLastet = null;
 let turSkjult = new Set();
-try { turSkjult = new Set(JSON.parse(localStorage.getItem(TUR_SKJULT) || '[]')); } catch { /* tomt */ }
+try { turSkjult = new Set(JSON.parse(localStorage.getItem(TUR_SKJULT) || '["rute"]')); } catch { turSkjult = new Set(['rute']); }
 
 function lagFor(kat) {
   if (!turLag.has(kat)) turLag.set(kat, L.layerGroup());
@@ -307,7 +308,7 @@ function lagFor(kat) {
 }
 
 function tegnTurValg() {
-  const kat = ['rute', ...Object.keys(TURMAL)].filter((k) => turLag.has(k));
+  const kat = [...Object.keys(TURMAL), 'rute'].filter((k) => turLag.has(k)); // turstier sist
   $('turValg').innerHTML = kat.map((k) => {
     const n = turLag.get(k).getLayers().length;
     const [ikon, navn] = k === 'rute' ? ['🥾', 'Turstier'] : [TURMAL[k].ikon, TURMAL[k].navn];
@@ -331,7 +332,7 @@ async function lastTur() {
       for (const f of d.features || []) {
         const p = f.properties;
         if (p.kat === 'rute') {
-          L.geoJSON(f, { style: { color: '#E2574C', weight: 3, opacity: 0.85, dashArray: '6 5' } })
+          L.geoJSON(f, { style: { color: stiFarge(p.gradering), weight: 3.5, opacity: 0.9, dashArray: p.gradering ? null : '6 5' } })
             .bindPopup(turPopup(p)).addTo(lagFor('rute'));
         } else {
           const [lon, lat] = f.geometry.coordinates;
@@ -344,6 +345,9 @@ async function lastTur() {
       }
       const m = d.meta || {};
       if (m.laget) $('turInfo').textContent = `Sist oppdatert ${m.laget.slice(0, 10)}: ${m.turmal} turmål og ${m.ruter} stier.`;
+      const grader = new Set((d.features || []).filter((f) => f.properties.kat === 'rute').map((f) => f.properties.gradering || ''));
+      $('lgTur').innerHTML = [...Object.entries(GRADERING).filter(([g]) => grader.has(g)), ...(grader.has('') ? [['', IKKE_GRADERT]] : [])]
+        .map(([, g]) => `<span><i class="lg lg-rute" style="border-top-color:${g.farge};border-top-style:${g === IKKE_GRADERT ? 'dashed' : 'solid'}"></i>${g.navn.replace(/ \(.*\)/, '')}</span>`).join('');
       tegnTurValg();
       return true;
     }).catch(() => { turLastet = null; return false; });
@@ -353,7 +357,7 @@ async function lastTur() {
 
 function oppdaterTur() {
   const paa = $('turBtn').getAttribute('aria-pressed') === 'true';
-  $('lgTur').hidden = !paa;
+  $('lgTur').hidden = !paa || turSkjult.has('rute');
   $('turValg').hidden = !paa || !turLag.size;
   const naer = kart.getZoom() >= TUR_ZOOM;
   for (const [k, lag] of turLag) {

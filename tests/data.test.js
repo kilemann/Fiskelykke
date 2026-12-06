@@ -190,3 +190,22 @@ test('vær: URL, koder, vindretning og oppsummering', async () => {
   assert.equal(lokalTidOslo(new Date('2026-07-01T10:30:00Z')), '2026-07-01T12:30');
   assert.equal(lokalTidOslo(new Date('2026-12-07T23:30:00Z')), '2026-12-08T00:30');
 });
+
+test('fiskeregler per vann: ål og laks bare når de er registrert', async () => {
+  const { reglerFor } = await import('../js/data.js');
+  assert.deepEqual(reglerFor([{ art: 'Abbor' }]), ['Levende fisk som agn er forbudt.']);
+  const r = reglerFor([{ art: 'Ål' }, { art: 'Laks' }]);
+  assert.equal(r.length, 3);
+  assert.match(r[0], /Ål er fredet/);
+  assert.match(r[2], /Laks og sjøørret/);
+  assert.equal(reglerFor().length, 1);
+});
+
+test('turstier: farge og tekst etter gradering', async () => {
+  const { stiFarge, turPopup, GRADERING, IKKE_GRADERT } = await import('../js/data.js');
+  assert.equal(stiFarge('B'), GRADERING.B.farge);
+  assert.equal(stiFarge(null), IKKE_GRADERT.farge);
+  assert.equal(stiFarge('I'), IKKE_GRADERT.farge);
+  assert.match(turPopup({ kat: 'rute', navn: 'Lonevannsløypa', gradering: 'R', kilde: 'Turrutebasen' }), /Gradering: Krevende \(rød\)/);
+  assert.ok(!/Gradering/.test(turPopup({ kat: 'rute', navn: 'X', kilde: 'Turrutebasen' })));
+});

@@ -42,6 +42,11 @@ class Tolking(unittest.TestCase):
         r = bt.tolk_fotrute(ET.fromstring(RUTE))
         self.assertEqual(r["linjer"], [[[8.0, 58.2], [8.002, 58.201], [8.004, 58.202]]])
         self.assertEqual((r["navn"], r["nr"]), ("Lonevannsløypa", "12"))
+        self.assertIsNone(r["gradering"])
+        rb = bt.tolk_fotrute(ET.fromstring(RUTE.replace("</app:rutenummer>", "</app:rutenummer><app:gradering>B</app:gradering>")))
+        self.assertEqual(rb["gradering"], "B")
+        ri = bt.tolk_fotrute(ET.fromstring(RUTE.replace("</app:rutenummer>", "</app:rutenummer><app:gradering>I</app:gradering>")))
+        self.assertIsNone(ri["gradering"])
 
     def test_fotrute_ukjent_navn_og_internt_nummer_fjernes(self):
         x = RUTE.replace("Lonevannsløypa", "Ukjent").replace(">12<", ">F_20180618<")

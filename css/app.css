@@ -57,7 +57,9 @@ button { cursor: pointer; }
 .status { position: fixed; left: 50%; top: calc(var(--top-h) + 10px); transform: translateX(-50%); z-index: 900; margin: 0;
   background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .status:empty { display: none; }
-.tegnforklaring { position: fixed; left: 10px; bottom: calc(22px + var(--safe-b)); z-index: 900; display: flex; gap: 10px;
+.bunn { position: fixed; left: 10px; right: 64px; bottom: calc(22px + var(--safe-b)); z-index: 900; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.bunn > * { pointer-events: auto; }
+.tegnforklaring { display: flex; flex-wrap: wrap; gap: 4px 10px;
   background: rgba(14,31,36,.85); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: 12px; color: var(--muted); }
 .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .lg-fisk { background: var(--vann); } .lg-tom { background: var(--tom); opacity: .7; } .lg-notat { border: 2px solid var(--notat); }
@@ -136,6 +138,7 @@ button { cursor: pointer; }
 /* Kartlaget «Tur» */
 .fab[aria-pressed="true"] { background: #E2574C; border-color: #E2574C; color: #fff; }
 .lg-rute { background: none; border-top: 3px dashed #E2574C; height: 0; width: 14px; border-radius: 0; vertical-align: 3px; }
+.lg-tur { display: flex; gap: 8px; flex-wrap: wrap; flex-basis: 100%; }
 .lg-tur[hidden] { display: none; }
 .turmal-boks { background: none; border: 0; }
 .turmal { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1;
@@ -167,7 +170,7 @@ button { cursor: pointer; }
 .regler a { color: var(--accent); font-size: 13px; }
 
 /* Velg turmålstyper */
-.tur-valg { position: fixed; left: 10px; right: 64px; bottom: calc(50px + var(--safe-b)); z-index: 900; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.tur-valg { max-width: 100%; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .tur-valg[hidden] { display: none; }
 .tur-valg::-webkit-scrollbar { display: none; }
 .tur-valg button { flex: none; height: 32px; min-width: 38px; padding: 0 8px; border-radius: 999px; border: 1.5px solid #E2574C; background: rgba(255,255,255,.95); font-size: 15px; line-height: 1; box-shadow: 0 1px 4px rgba(0,0,0,.35); }

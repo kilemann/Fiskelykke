@@ -1,5 +1,12 @@
 # Endringslogg – Fiskelykke
 
+## [0.5.0] – 2026-12-06
+- Turstier er av som standard og ligger sist i valgraden (🥾). Valget lagres under ny nøkkel, så alle starter med stiene av.
+- Turstier farges etter gradering fra Turrutebasen: grønn enkel, blå middels, rød krevende, svart ekspert. Ikke graderte er oransje stiplet. Tegnforklaring for stiene vises når de er på.
+- `tools/build_tur.py` tar med `gradering` (G/B/R/S).
+- Fiskeregler i infoarket: «Ål er fredet» vises bare der ål er registrert, «Laks og sjøørret har egne regler» bare der laks er registrert.
+- Valgraden og tegnforklaringen ligger i én boks nederst, så de ikke overlapper.
+
 ## [0.4.0] – 2026-12-06
 - Vær ved vannet i infoarket: temperatur, vind og vindkast med retning, nedbør, lufttrykk med trend, sol opp/ned og de neste 12 timene. Fra Open-Meteo med MET Norways modeller (CC BY 4.0). Hentes bare når et vann åpnes, og gjenbrukes i 30 min.
 - Fiskeregler: ål merkes «Fredet» i artslista og «– fredet» i artsvalget. Regelboks i infoarket (ål fredet, levende fisk som agn forbudt, egne regler for laks og sjøørret) med lenke til Statsforvalteren i Agder.

@@ -180,7 +180,8 @@ def tolk_fotrute(el):
     if nr and nr.startswith("F_"):
         nr = None  # internt løpenummer i Turrutebasen, ikke et rutenummer
     merking = _tekst(el, "merking")
-    return {"linjer": linjer, "navn": navn, "nr": nr, "merking": merking}
+    gradering = (_tekst(el, "gradering") or "").strip().upper()[:1] or None  # G/B/R/S (Merkehåndboka), I = ikke gradert
+    return {"linjer": linjer, "navn": navn, "nr": nr, "merking": merking, "gradering": gradering if gradering in ("G", "B", "R", "S") else None}
 
 
 # ---------------------------------------------------------------- OpenStreetMap
@@ -297,7 +298,7 @@ def bygg_tur(vann_fc, punkter, ruter):
         features.append({
             "type": "Feature",
             "geometry": {"type": "MultiLineString", "coordinates": linjer} if len(linjer) > 1 else {"type": "LineString", "coordinates": linjer[0]},
-            "properties": {"kat": "rute", "navn": r["navn"], "nr": r["nr"], "merking": r["merking"], "kilde": "Turrutebasen"},
+            "properties": {"kat": "rute", "navn": r["navn"], "nr": r["nr"], "merking": r["merking"], "gradering": r.get("gradering"), "kilde": "Turrutebasen"},
         })
 
     teller = {k: 0 for k in KATEGORIER}

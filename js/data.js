@@ -192,6 +192,16 @@ export const TURMAL = {
   topp: { ikon: '⛰️', navn: 'Topp' },
 };
 
+/** Turstier fargelegges etter gradering (Merkehåndboka). Ikke gradert = oransje. */
+export const GRADERING = {
+  G: { farge: '#2E9E4F', navn: 'Enkel (grønn)' },
+  B: { farge: '#2F6FD6', navn: 'Middels (blå)' },
+  R: { farge: '#E2574C', navn: 'Krevende (rød)' },
+  S: { farge: '#1A1A1A', navn: 'Ekspert (svart)' },
+};
+export const IKKE_GRADERT = { farge: '#F28C28', navn: 'Ikke gradert' };
+export const stiFarge = (g) => (GRADERING[g] || IKKE_GRADERT).farge;
+
 /** Avstand til vannet som tekst: «ved vannet», «350 m fra Lonevann». */
 export function avstandTekst(m, vannNavn) {
   const hvor = vannNavn || 'vannet';
@@ -209,7 +219,8 @@ export function turPopup(p) {
     const merket = /^(ja|j|true)$/i.test(String(p.merking ?? '').trim());
     const tittel = navn || (nr ? `Rute ${nr}` : merket ? 'Merket tursti' : 'Tursti');
     const merking = merket ? 'Merket sti' : p.merking && !/^(nei|n|false)$/i.test(p.merking) ? `Merking: ${p.merking}` : null;
-    const linjer = [nr && navn ? `Rute ${nr}` : null, merking].filter(Boolean);
+    const grad = GRADERING[p.gradering];
+    const linjer = [nr && navn ? `Rute ${nr}` : null, merking, grad ? `Gradering: ${grad.navn}` : null].filter(Boolean);
     return `<b>🥾 ${esc(tittel)}</b>${linjer.map((l) => `<br>${esc(l)}`).join('')}<br><small>Kilde: ${esc(p.kilde)}</small>`;
   }
   const t = TURMAL[p.kat] || { ikon: '📍', navn: 'Turmål' };
@@ -224,6 +235,16 @@ export const ARTSREGLER = {
   'Ål': { kort: 'Fredet', tekst: 'Fredet – ikke lov å fiske', fredet: true },
   'Laks': { kort: 'Egne regler', tekst: 'Egne regler for laks og sjøørret', fredet: false },
 };
+
+/** Fiskeregler som gjelder for dette vannet: ål og laks bare der artene er registrert. */
+export function reglerFor(arter = []) {
+  const har = (art) => arter.some((a) => a.art === art);
+  return [
+    har('Ål') ? '<b>Ål er fredet</b>: alt fiske etter ål er forbudt.' : null,
+    'Levende fisk som agn er forbudt.',
+    har('Laks') ? 'Laks og sjøørret har egne regler.' : null,
+  ].filter(Boolean);
+}
 
 /* ---------- Vær (Open-Meteo, MET Norway-modeller) ---------- */
 export function vaerUrl(lat, lon) {
