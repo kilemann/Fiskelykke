@@ -1,5 +1,12 @@
 # Endringslogg – Fiskelykke
 
+## [0.6.0] – 2026-12-07
+- Utvidet søk med treffliste gruppert som Vann, Steder, Turmål og stier, Notater. Trykk på et treff for å gå dit, Enter velger det første.
+- Steder: Kartverkets stedsnavn-API (api.kartverket.no/stedsnavn/v1), bare treff innenfor området. Hentes etter 3 tegn, med pause mens du skriver.
+- Turmål og stier: navngitte objekter i turlaget. Velger du ett, slås laget og typen på og boblen åpnes. Stier med samme navn vises én gang.
+- Notater: søk i art, agn og tekst. Treff åpner vannet.
+- Søk som ikke treffer noe vann tømmer ikke lenger kartet.
+
 ## [0.5.1] – 2026-12-06
 - Regelboksen i infoarket vises bare på vann der ål eller laks er registrert, og bare med regelen som gjelder.
 - Generelle fiskeregler (fiskekort, levende fisk som agn, ål, laks/sjøørret) og lenke til Statsforvalteren står i info-vinduet (i).

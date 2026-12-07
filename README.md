@@ -1,4 +1,4 @@
-# Fiskelykke v0.5.1
+# Fiskelykke v0.6.0
 
 Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, lenke til fiskekort på iNatur og egne fiskenotater som alle kan lese.
 
@@ -11,6 +11,7 @@ Kart over fiskevann rundt Kristiansand: hvilke fiskearter som er registrert, len
 | Fiskefunn | GBIF (Artskart/Artsdatabanken, NINA m.fl.) | samme, koblet til vannet funnet ligger i (≤ 60 m fra bredden) |
 | Turmål og turstier | Kartverket Turrutebasen, OpenStreetMap | `tools/build_tur.py` via samme Action → `data/tur.geojson` |
 | Vær | Open-Meteo (MET Norway-modeller, CC BY 4.0) | direkte i appen når et vann åpnes |
+| Stedsnavn (søk) | Kartverket stedsnavn-API | direkte i appen når du søker |
 | Kart | Kartverket topo | direkte i appen |
 | Notater | `data/notater.json` | skrives fra appen med eierens GitHub-nøkkel |
 | iNatur-lenker | `data/inatur.json` | samme |
@@ -25,6 +26,7 @@ Workflowen **Bygg vanndata** kjører den 3. hver måned, når uttrekket endres, 
 `npm test` (Node 22 + Python 3).
 
 ## Versjoner
+- 0.6.0 – Søk i stedsnavn, turmål/stier og notater.
 - 0.5.1 – Regelboks bare på vann det gjelder; generelle regler under (i).
 - 0.5.0 – Turstier av som standard og farget etter gradering. Ål-regel bare der ål finnes.
 - 0.4.0 – Vær, fiskeregler (ål fredet) og valg av turmålstyper.

@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.5.1';
+import { VERSION } from './version.js?v=0.6.0';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
-  ARTSREGLER, REGLER_URL, reglerFor, stiFarge, GRADERING, IKKE_GRADERT, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
-} from './data.js?v=0.5.1';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.5.1';
+  ARTSREGLER, REGLER_URL, reglerFor, stedUrl, stederFraSvar, sokVann, sokTur, sokNotater, stiFarge, GRADERING, IKKE_GRADERT, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
+} from './data.js?v=0.6.0';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.6.0';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
@@ -44,7 +44,8 @@ function stil(p, valgt) {
 
 function tegn() {
   flater.clearLayers(); prikker.clearLayers(); merker.clearLayers(); lagPerId.clear();
-  const synlige = filtrer(tilstand.vann, tilstand);
+  let synlige = filtrer(tilstand.vann, tilstand);
+  if (!synlige.length && tilstand.sok) synlige = filtrer(tilstand.vann, { ...tilstand, sok: '' }); // søk på sted/turmål: vis alle vann
   const notatIds = new Set(tilstand.notater.map((n) => String(n.vann)));
   for (const f of synlige) {
     const p = f.properties;
@@ -65,7 +66,7 @@ function tegn() {
   }
   oppdaterPrikker();
   const n = synlige.length;
-  $('status').textContent = tilstand.art || tilstand.sok || tilstand.bareNotater ? `${n} vann` : '';
+  $('status').textContent = tilstand.art || tilstand.bareNotater || (tilstand.sok && n < tilstand.vann.length) ? `${n} vann` : '';
 }
 
 function oppdaterPrikker() {
@@ -279,15 +280,103 @@ $('nokkelFjern').addEventListener('click', () => {
 });
 
 /* ---------- Filter ---------- */
-let sokTimer = 0;
+/* ---------- Søk: vann, steder, turmål, notater ---------- */
+let sokTimer = 0, stedTimer = 0, stedKontroll = null;
+const stedBuffer = new Map(); // søketekst -> steder
+let sokResultat = []; // [{ type, data }]
+let stedMerke = null;
+
+function lukkSok() { $('sokListe').hidden = true; $('sok').setAttribute('aria-expanded', 'false'); }
+
+function visSokTreff() {
+  const q = $('sok').value.trim();
+  if (q.length < 2) { lukkSok(); sokResultat = []; return; }
+  const vann = sokVann(tilstand.vann, q).map((d) => ({ type: 'vann', data: d }));
+  const steder = (stedBuffer.get(q.toLowerCase()) || []).map((d) => ({ type: 'sted', data: d }));
+  const tur = sokTur(turFeatures, q).map((d) => ({ type: 'tur', data: d }));
+  const notater = sokNotater(tilstand.notater, q).map((d) => ({ type: 'notat', data: d }));
+  sokResultat = [...vann, ...steder, ...tur, ...notater];
+  const venter = q.length >= 3 && !stedBuffer.has(q.toLowerCase());
+  const grupper = [
+    ['Vann', vann, (p) => `<b>${esc(vannNavn(p))}</b><small>${esc([p.kommune, (p.arter || []).length ? `${p.arter.length} ${p.arter.length === 1 ? 'art' : 'arter'}` : null].filter(Boolean).join(' · '))}</small>`],
+    ['Steder', steder, (s) => `<b>${esc(s.navn)}</b><small>${esc([s.type, s.kommune].filter(Boolean).join(' · '))}</small>`],
+    ['Turmål og stier', tur, (t) => `<b>${esc(t.tittel)}</b><small>${esc(t.under)}</small>`],
+    ['Notater', notater, (n) => `<b>${esc(notatOverskrift(n) || 'Notat')}</b><small>${esc(vannNavn(finn(n.vann)?.properties))}${n.tekst ? ' · ' + esc(n.tekst.slice(0, 60)) : ''}</small>`],
+  ];
+  let k = 0, html = '';
+  for (const [tittel, liste, mal] of grupper) {
+    if (!liste.length && !(tittel === 'Steder' && venter)) continue;
+    html += `<div class="sok-gruppe">${tittel}</div>`;
+    if (!liste.length) html += '<div class="sok-tom">Søker …</div>';
+    for (const d of liste) html += `<button type="button" class="sok-treff" role="option" data-i="${k++}">${mal(d.data)}</button>`;
+  }
+  if (!html) html = '<div class="sok-tom">Ingen treff.</div>';
+  $('sokListe').innerHTML = html;
+  $('sokListe').hidden = false;
+  $('sok').setAttribute('aria-expanded', 'true');
+}
+
+async function hentSteder(q) {
+  const nokkel = q.toLowerCase();
+  if (q.length < 3 || stedBuffer.has(nokkel)) return;
+  stedKontroll?.abort();
+  stedKontroll = new AbortController();
+  try {
+    const r = await fetch(stedUrl(q), { signal: stedKontroll.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    stedBuffer.set(nokkel, stederFraSvar(await r.json(), tilstand.meta?.bbox || [7.0, 57.95, 8.5, 58.58]));
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    stedBuffer.set(nokkel, []);
+  }
+  if ($('sok').value.trim().toLowerCase() === nokkel) visSokTreff();
+}
+
+async function velgTreff(t) {
+  lukkSok();
+  $('sok').value = ''; tilstand.sok = ''; tegn();
+  $('sok').blur();
+  if (t.type === 'vann') velg(t.data.id, true);
+  else if (t.type === 'notat') velg(t.data.vann, true);
+  else if (t.type === 'sted') {
+    const ll = [t.data.lat, t.data.lon];
+    kart.setView(ll, Math.max(kart.getZoom(), 14));
+    if (stedMerke) kart.removeLayer(stedMerke);
+    stedMerke = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 2, fillColor: '#FFC857', fillOpacity: 1 })
+      .bindPopup(`<b>${esc(t.data.navn)}</b><br>${esc([t.data.type, t.data.kommune].filter(Boolean).join(' · '))}<br><small>Kilde: Kartverket stedsnavn</small>`)
+      .addTo(kart).openPopup();
+  } else if (t.type === 'tur') {
+    const { f } = t.data;
+    const kat = f.properties.kat;
+    if (turSkjult.has(kat)) { turSkjult.delete(kat); try { localStorage.setItem(TUR_SKJULT, JSON.stringify([...turSkjult])); } catch { /* */ } tegnTurValg(); }
+    if ($('turBtn').getAttribute('aria-pressed') !== 'true') await settTur(true);
+    if (kat === 'rute') kart.fitBounds(f._lag.getBounds(), { maxZoom: 15, padding: [40, 40] });
+    else kart.setView([f.geometry.coordinates[1], f.geometry.coordinates[0]], Math.max(kart.getZoom(), 15));
+    oppdaterTur();
+    f._lag.openPopup();
+  }
+}
+
 $('sok').addEventListener('input', (e) => {
   tilstand.sok = e.target.value;
-  clearTimeout(sokTimer); sokTimer = setTimeout(tegn, 200);
+  const q = e.target.value.trim();
+  clearTimeout(sokTimer); sokTimer = setTimeout(() => { tegn(); visSokTreff(); }, 200);
+  clearTimeout(stedTimer); stedTimer = setTimeout(() => hentSteder(q), 450);
+  if (q.length >= 2 && !turFeatures.length) lastTur().then(() => visSokTreff());
 });
+$('sok').addEventListener('focus', () => { if ($('sok').value.trim().length >= 2) visSokTreff(); });
 $('sok').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { lukkSok(); return; }
   if (e.key !== 'Enter') return;
-  const treff = filtrer(tilstand.vann, tilstand);
-  if (treff.length) velg(treff[0].properties.id, true);
+  e.preventDefault();
+  if (sokResultat.length) velgTreff(sokResultat[0]);
+});
+$('sokListe').addEventListener('click', (e) => {
+  const b = e.target.closest('.sok-treff');
+  if (b) velgTreff(sokResultat[Number(b.dataset.i)]);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('#sokListe') && e.target !== $('sok')) lukkSok();
 });
 $('artValg').addEventListener('change', (e) => { tilstand.art = e.target.value; tegn(); });
 $('notatFilter').addEventListener('click', (e) => {
@@ -302,6 +391,7 @@ const TUR_VALG = 'fiskelykke.tur';
 const TUR_SKJULT = 'fiskelykke.turSkjult2'; // v2: turstier er av som standard
 const turLag = new Map(); // kategori ('rute', 'parkering', …) -> layerGroup
 let turLastet = null;
+let turFeatures = []; // for søk
 let turSkjult = new Set();
 try { turSkjult = new Set(JSON.parse(localStorage.getItem(TUR_SKJULT) || '["rute"]')); } catch { turSkjult = new Set(['rute']); }
 
@@ -335,12 +425,12 @@ async function lastTur() {
       for (const f of d.features || []) {
         const p = f.properties;
         if (p.kat === 'rute') {
-          L.geoJSON(f, { style: { color: stiFarge(p.gradering), weight: 3.5, opacity: 0.9, dashArray: p.gradering ? null : '6 5' } })
+          f._lag = L.geoJSON(f, { style: { color: stiFarge(p.gradering), weight: 3.5, opacity: 0.9, dashArray: p.gradering ? null : '6 5' } })
             .bindPopup(turPopup(p)).addTo(lagFor('rute'));
         } else {
           const [lon, lat] = f.geometry.coordinates;
           const t = TURMAL[p.kat] || { ikon: '📍', navn: 'Turmål' };
-          L.marker([lat, lon], {
+          f._lag = L.marker([lat, lon], {
             icon: L.divIcon({ className: 'turmal-boks', html: `<div class="turmal">${t.ikon}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
             title: p.navn ? `${t.navn}: ${p.navn}` : t.navn, keyboard: false,
           }).bindPopup(turPopup(p)).addTo(lagFor(p.kat));
@@ -348,6 +438,7 @@ async function lastTur() {
       }
       const m = d.meta || {};
       if (m.laget) $('turInfo').textContent = `Sist oppdatert ${m.laget.slice(0, 10)}: ${m.turmal} turmål og ${m.ruter} stier.`;
+      turFeatures = d.features || [];
       const grader = new Set((d.features || []).filter((f) => f.properties.kat === 'rute').map((f) => f.properties.gradering || ''));
       $('lgTur').innerHTML = [...Object.entries(GRADERING).filter(([g]) => grader.has(g)), ...(grader.has('') ? [['', IKKE_GRADERT]] : [])]
         .map(([, g]) => `<span><i class="lg lg-rute" style="border-top-color:${g.farge};border-top-style:${g === IKKE_GRADERT ? 'dashed' : 'solid'}"></i>${g.navn.replace(/ \(.*\)/, '')}</span>`).join('');

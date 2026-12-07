@@ -178,3 +178,15 @@ button { cursor: pointer; }
 .tur-valg button[aria-pressed="false"] { background: rgba(14,31,36,.85); border-color: var(--line); opacity: .55; filter: grayscale(1); }
 .tur-valg button span { font: 600 11.5px 'Barlow', sans-serif; color: #333; margin-left: 3px; }
 .tur-valg button[aria-pressed="false"] span { color: var(--muted); }
+
+/* Søketreff */
+.sok-liste { position: fixed; top: calc(var(--top-h) + 4px); left: 12px; right: 12px; z-index: 1200; max-height: 60vh; overflow: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); padding: 4px 0; }
+@media (min-width: 760px) { .sok-liste { right: auto; width: 420px; } }
+.sok-liste[hidden] { display: none; }
+.sok-gruppe { font: 700 12px/1 'Barlow Semi Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 14px 4px; }
+.sok-treff { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 7px 14px; cursor: pointer; }
+.sok-treff:hover, .sok-treff:focus-visible, .sok-treff.aktiv { background: var(--panel-2); outline: none; }
+.sok-treff b { font-weight: 600; }
+.sok-treff small { display: block; color: var(--muted); font-size: 12.5px; }
+.sok-tom { padding: 8px 14px; color: var(--muted); font-size: 13.5px; }

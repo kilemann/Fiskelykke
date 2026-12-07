@@ -209,3 +209,41 @@ test('turstier: farge og tekst etter gradering', async () => {
   assert.match(turPopup({ kat: 'rute', navn: 'Lonevannsløypa', gradering: 'R', kilde: 'Turrutebasen' }), /Gradering: Krevende \(rød\)/);
   assert.ok(!/Gradering/.test(turPopup({ kat: 'rute', navn: 'X', kilde: 'Turrutebasen' })));
 });
+
+test('søk: vann, steder, turmål og notater', async () => {
+  const { sokVann, sokTur, sokNotater, stederFraSvar, stedUrl } = await import('../js/data.js');
+  const vann = [
+    { properties: { id: 1, navn: 'Store Råvatn', kommune: 'Kristiansand', areal: 0.5 } },
+    { properties: { id: 2, navn: 'Råvasstjønna', kommune: 'Vennesla', areal: 0.1 } },
+    { properties: { id: 3, navn: 'Lonevann', kommune: 'Vennesla', areal: 0.3 } },
+  ];
+  assert.deepEqual(sokVann(vann, 'rav').map((p) => p.id), [2, 1]);         // starter med > nytt ord
+  assert.deepEqual(sokVann(vann, 'venne').map((p) => p.id), [3, 2]);      // kommune, størst først
+  assert.deepEqual(sokVann(vann, 'r'), []);                                // minst 2 tegn
+
+  const tur = [
+    { properties: { kat: 'gapahuk', navn: 'Bikjebu dagsturhytte', m: 180, vannNavn: 'Hemmesvann' } },
+    { properties: { kat: 'rute', navn: 'Kongeveien' } },
+    { properties: { kat: 'rute', navn: 'Kongeveien' } },
+    { properties: { kat: 'rute', navn: 'Ukjent' } },
+    { properties: { kat: 'parkering', navn: null } },
+  ];
+  const t = sokTur(tur, 'bikje');
+  assert.equal(t.length, 1);
+  assert.match(t[0].under, /Gapahuk · 180 m fra Hemmesvann/);
+  assert.equal(sokTur(tur, 'kongev').length, 1);                          // stibiter slås sammen
+  assert.equal(sokTur(tur, 'ukjent').length, 0);
+
+  const notater = [{ vann: 3, art: 'abbor', agn: 'spinner', tekst: '', dato: '2027-06' }, { vann: 1, art: 'ørret', agn: 'flue', tekst: 'Ved utløpet', dato: '2027-07' }];
+  assert.deepEqual(sokNotater(notater, 'spinn').map((n) => n.vann), [3]);
+  assert.deepEqual(sokNotater(notater, 'utlop').map((n) => n.vann), [1]);  // uten ø
+
+  const svar = { navn: [
+    { 'skrivemåte': 'Kjevik', navneobjekttype: 'Flyplass', kommuner: [{ kommunenavn: 'Kristiansand' }], representasjonspunkt: { nord: 58.20241, 'øst': 8.07451 } },
+    { 'skrivemåte': 'Kjevik', navneobjekttype: 'Vik i sjø', kommuner: [{ kommunenavn: 'Hyllestad' }], representasjonspunkt: { nord: 61.13247, 'øst': 5.27503 } },
+  ] };
+  assert.deepEqual(stederFraSvar(svar, [7.0, 57.95, 8.5, 58.58]), [{ navn: 'Kjevik', type: 'Flyplass', kommune: 'Kristiansand', lat: 58.20241, lon: 8.07451 }]);
+  const u = new URL(stedUrl(' Kjevik '));
+  assert.equal(u.searchParams.get('sok'), 'Kjevik');
+  assert.equal(u.searchParams.get('utkoordsys'), '4258');
+});

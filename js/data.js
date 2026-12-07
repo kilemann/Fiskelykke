@@ -310,3 +310,79 @@ export function lokalTidOslo(d = new Date()) {
   }).formatToParts(d).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
 }
+
+/* ---------- Søk: vann, steder, turmål, notater ---------- */
+export const STEDSNAVN_API = 'https://api.kartverket.no/stedsnavn/v1/navn';
+
+export function stedUrl(q) {
+  const p = new URLSearchParams({ sok: q.trim(), fuzzy: 'true', utkoordsys: '4258', treffPerSide: '50', side: '1' });
+  return `${STEDSNAVN_API}?${p}`;
+}
+
+/** Steder fra Kartverkets svar, bare innenfor området [vest, sør, øst, nord]. */
+export function stederFraSvar(j, bbox, maks = 6) {
+  const [x0, y0, x1, y1] = bbox;
+  const sett = new Set();
+  const ut = [];
+  for (const n of j?.navn || []) {
+    const lat = n.representasjonspunkt?.nord, lon = n.representasjonspunkt?.['øst'];
+    if (lat == null || lon == null || lon < x0 || lon > x1 || lat < y0 || lat > y1) continue;
+    const navn = n['skrivemåte'];
+    const kommune = n.kommuner?.[0]?.kommunenavn || '';
+    const nokkel = `${navn}|${n.navneobjekttype}|${Math.round(lat * 100)}|${Math.round(lon * 100)}`;
+    if (!navn || sett.has(nokkel)) continue;
+    sett.add(nokkel);
+    ut.push({ navn, type: n.navneobjekttype || '', kommune, lat, lon });
+    if (ut.length >= maks) break;
+  }
+  return ut;
+}
+
+/** Rangering: starter med søket > nytt ord starter med søket > inneholder. */
+function treffRang(tekst, q) {
+  const t = norm(tekst);
+  if (t.startsWith(q)) return 0;
+  if (t.includes(' ' + q) || t.includes('-' + q)) return 1;
+  return t.includes(q) ? 2 : -1;
+}
+
+export function sokVann(features, sok, maks = 8) {
+  const q = norm(sok.trim());
+  if (q.length < 2) return [];
+  return features
+    .map((f) => ({ f, r: Math.min(...[treffRang(f.properties.navn || '', q), treffRang(f.properties.kommune || '', q) >= 0 ? 3 : -1].filter((x) => x >= 0).concat(9)) }))
+    .filter((x) => x.r < 9)
+    .sort((a, b) => a.r - b.r || (b.f.properties.areal || 0) - (a.f.properties.areal || 0))
+    .slice(0, maks)
+    .map(({ f }) => f.properties);
+}
+
+/** Navngitte turmål og stier. Gir { f, tittel, under } der f er GeoJSON-objektet. */
+export function sokTur(features, sok, maks = 6) {
+  const q = norm(sok.trim());
+  if (q.length < 2) return [];
+  const ut = [];
+  for (const f of features) {
+    const p = f.properties;
+    const navn = p.kat === 'rute' ? (p.navn && !/^ukjent$/i.test(p.navn) ? p.navn : null) : p.navn;
+    if (!navn) continue;
+    const r = treffRang(navn, q);
+    if (r < 0) continue;
+    const type = p.kat === 'rute' ? '🥾 Tursti' : `${TURMAL[p.kat]?.ikon || '📍'} ${TURMAL[p.kat]?.navn || 'Turmål'}`;
+    ut.push({ f, r, tittel: navn, under: p.kat === 'rute' ? type : `${type} · ${avstandTekst(p.m, p.vannNavn)}` });
+  }
+  // Samme sti er ofte delt i mange biter: vis hvert navn én gang
+  const sett = new Set();
+  return ut.sort((a, b) => a.r - b.r || a.tittel.localeCompare(b.tittel, 'nb'))
+    .filter((x) => { const k = `${x.tittel}|${x.under}`; if (sett.has(k)) return false; sett.add(k); return true; })
+    .slice(0, maks);
+}
+
+/** Notater som inneholder søket (art, agn eller tekst). */
+export function sokNotater(notater, sok, maks = 6) {
+  const q = norm(sok.trim());
+  if (q.length < 2) return [];
+  return (notater || []).filter((n) => norm(`${n.art} ${n.agn} ${n.tekst}`).includes(q))
+    .sort((a, b) => String(b.dato || '').localeCompare(String(a.dato || '')))
+    .slice(0, maks);
+}
