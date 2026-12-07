@@ -1,0 +1,142 @@
+{
+ "_om": "Fisketips per art. «detaljert» har punktlister; «generell» har en beskrivelse og noen tips. Rediger fritt. Ål og laks har med vilje ingen tips (fredet / egne regler).",
+ "Ørret": {
+  "niva": "detaljert",
+  "hvor": [
+   "Grunner, nes og odder der det går dypt vann like utenfor.",
+   "Ved innløp og utløp av bekker, der strømmen bringer mat.",
+   "Om sommeren står ørreten dypere og lenger ute på dagtid, og kommer inn mot land når det mørkner.",
+   "Stor ørret trekker helt inn mot strandsteinene og i grunne viker med vegetasjon i de mørkeste timene."
+  ],
+  "aar": [
+   "Vår: de første ukene etter isløsning er ofte svært gode. Ørreten er sulten og står grunt.",
+   "Forsommer (mai–juni på Sørlandet) er toppen før vannet blir varmt.",
+   "Midtsommer: vanskeligere på dagtid. Fisk kveld og natt, eller dypere.",
+   "Høst (september–oktober): kaldere vann gir ofte bedre bitelyst. Sjekk fiskekortet, mange vann har gytefredning om høsten."
+  ],
+  "dogn": [
+   "Kvelden er som regel best, fra solnedgang og inn i mørket.",
+   "Tidlig morgen er også godt, særlig om sommeren.",
+   "Overskyet vær med litt krusning på vannet er bedre enn blankstille og sol.",
+   "Værskifte gir ofte godt fiske."
+  ],
+  "agn": [
+   "Små skjesluker på 5–12 g er førstevalget. Lette, høytgående sluker over grunner og kanter.",
+   "Står fisken dypt og langt ute (typisk i ferien), prøv en liten, kompakt sildesluk som kaster langt og synker raskt.",
+   "Spinner på 2–6 g fungerer godt i små vann og ved bekkeos, og kan fiskes sakte.",
+   "Synkende mikrowobbler i kaldt og guffent vær, når ørreten står dypere.",
+   "Mark på bunnen med søkke, eller under dupp. Om høstkveldene: harving med mark i overflaten.",
+   "Flue: tørrflue når ørreten vaker på stille kvelder, nymfe hele døgnet, mørk streamer eller muddler om natta. Med spinnestang: kastedupp med flue.",
+   "Farge (tommelfingerregel): gull og kobber i brunt myrvann og grått vær, sølv eller matte farger i klart vann og sol."
+  ],
+  "utstyr": [
+   "Lett haspelstang på 7–8 fot med kastevekt rundt 5–20 g og snelle i størrelse 1000–2500.",
+   "Nylonsene 0,20–0,25 mm, eller tynn flette (0,08–0,12 mm) med fortom.",
+   "Hold deg et stykke fra vannkanten, og ikke vad ut før du har fisket nærmest land. Ørreten er sky."
+  ],
+  "ekstra": [
+   "Sveiv ujevnt: varier farten og la sluken stoppe og synke litt. Det utløser ofte hogg.",
+   "Ikke stå for lenge på samme plass. Flytt deg etter 10–15 kast uten napp."
+  ]
+ },
+ "Abbor": {
+  "niva": "detaljert",
+  "hvor": [
+   "Kanter, steinpartier, nedsunkne trær og vegetasjon, gjerne på 2–6 m dyp.",
+   "Ved brygger, svaberg og odder med dypt vann utenfor.",
+   "Om våren i grunne, varme viker, der abboren gyter (april–mai).",
+   "Abboren går i stim: der du får én, er det som regel flere."
+  ],
+  "aar": [
+   "Sommer og tidlig høst (juni–september) gir mest abbor på spinnestang.",
+   "Seinhøsten samler stor abbor seg i stim på dypere kanter.",
+   "Vinter: abbor er den viktigste isfisken på Sørlandet. Rett etter islegging, før snøen dekker isen, er ofte svært godt.",
+   "På isen står stor abbor ofte i skrenter på 5–7 m."
+  ],
+  "dogn": [
+   "Abboren er dagaktiv. Formiddag og ettermiddag er ofte best.",
+   "Lite bitt i mørket."
+  ],
+  "agn": [
+   "Spinner på 2–5 g og små skjesluker på 3–8 g.",
+   "Softbait (shad) på 5–8 cm på jigghode på 3–7 g, sveivet sakte langs bunnen.",
+   "Dropshot når abboren er treg: agnet holdes rett over bunnen på samme sted lenge.",
+   "Mark på dupp er enkelt og effektivt, og fint for barn.",
+   "Vinter: balansepilk på 5–7 cm, eller pimpel eller mormyshka med mark eller maggot.",
+   "Napper abboren uten å sitte, prøv mindre agn eller en annen farge."
+  ],
+  "utstyr": [
+   "Lett stang på 6–8 fot med kastevekt rundt 5–20 g og snelle i størrelse 1000–2500.",
+   "Tynn flette (0,08–0,12 mm) med 30–70 cm fortom av fluorkarbon eller nylon (0,20–0,25 mm).",
+   "Er det gjedde i vannet, kan den bite over tynn fortom. Bruk tykkere fortom eller stålfortom."
+  ],
+  "ekstra": [
+   "Får du fisk, bli på plassen og fisk den raskt. Stimen kan flytte seg.",
+   "Bare småabbor? Gå dypere eller lenger ut for å finne de større."
+  ]
+ },
+ "Gjedde": {
+  "niva": "generell",
+  "beskrivelse": "Stor rovfisk som står i grunne, gressrike viker og langs siv og vegetasjon. Spiser annen fisk og kan bli over 10 kg.",
+  "tips": [
+   "Bruk alltid stålfortom eller tykk fortom. Gjedda har skarpe tenner og biter over vanlig sene.",
+   "Store sluker, wobblere og softbaits på 10–20 cm, sveivet langs vegetasjonskanter.",
+   "Best om våren etter gytingen og om høsten. Varme sommerdager står den dypere.",
+   "Ta med tang eller avkroker. Krokene sitter ofte langt ned."
+  ]
+ },
+ "Røye": {
+  "niva": "generell",
+  "beskrivelse": "Laksefisk som trives i kaldt, klart og dypt vann. Står ofte dypere enn ørreten og går gjerne i stim.",
+  "tips": [
+   "Best rett etter isløsning, når røya står grunt, og på isen om vinteren.",
+   "Små sluker og spinnere, eller mark og pilk fisket dypt.",
+   "Om sommeren står røya dypt. Fisk fra båt eller med tungt agn langt ute."
+  ]
+ },
+ "Bekkerøye": {
+  "niva": "generell",
+  "beskrivelse": "Innført art fra Nord-Amerika, satt ut i tjern og bekker. Ligner ørret og fiskes på samme måte.",
+  "tips": [
+   "Tar villig mark, små spinnere, små sluker og flue.",
+   "Ofte lett å fange i små, sure tjern der ørreten har det vanskelig.",
+   "Behandles som ørret når det gjelder tid på døgnet: kveld og morgen er best."
+  ]
+ },
+ "Regnbueørret": {
+  "niva": "generell",
+  "beskrivelse": "Innført art, som regel utsatt eller rømt fra oppdrett. Formerer seg sjelden naturlig i Norge.",
+  "tips": [
+   "Tar spinner, sluk, mark og deigagn. Ofte mindre sky enn ørret.",
+   "Utsatt fisk holder seg gjerne i nærheten av der den ble satt ut.",
+   "Sjekk fiskekortet, noen steder er det egne regler for utsatt fisk."
+  ]
+ },
+ "Sik": {
+  "niva": "generell",
+  "beskrivelse": "Laksefisk som lever av plankton og smådyr. Står ofte i stim i åpent vann og er vanskelig å få på sluk.",
+  "tips": [
+   "Små nymfer og fluer, eller maggot og mark på små kroker.",
+   "Isfiske med liten mormyshka eller pimpel er en vanlig metode.",
+   "Stille kvelder når siken vaker i overflaten kan gi godt fiske med flue."
+  ]
+ },
+ "Mort": {
+  "niva": "generell",
+  "beskrivelse": "Karpefisk som trives i næringsrike, varme og grunne vann. Lever i stim.",
+  "tips": [
+   "Mark, maggot eller deig på liten krok under en lett dupp.",
+   "Best på varme sommerdager langs siv og vegetasjon.",
+   "Hold agnet litt over bunnen og vær rask med tilslaget. Morten napper forsiktig."
+  ]
+ },
+ "Karuss": {
+  "niva": "generell",
+  "beskrivelse": "Seig karpefisk som tåler lite oksygen. Finnes ofte i små tjern og dammer der få andre arter klarer seg.",
+  "tips": [
+   "Mark eller deig på liten krok under dupp, nær bunnen.",
+   "Varme sommerkvelder er best. Bittet er ofte forsiktig og sakte, så vær tålmodig.",
+   "Fisk nær vegetasjon og mudderbunn."
+  ]
+ }
+}

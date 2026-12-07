@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.6.0';
+import { VERSION } from './version.js?v=0.7.0';
 import {
   esc, aarSpenn, funnTekst, arealTekst, vannNavn, alleArter, notaterFor, filtrer,
   notatOverskrift, lagNotat, inaturLenke, erInaturUrl, bboxForGeom, punktIVann, TURMAL, turPopup,
-  ARTSREGLER, REGLER_URL, reglerFor, stedUrl, stederFraSvar, sokVann, sokTur, sokNotater, stiFarge, GRADERING, IKKE_GRADERT, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
-} from './data.js?v=0.6.0';
-import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.6.0';
+  ARTSREGLER, REGLER_URL, reglerFor, stedUrl, stederFraSvar, sokVann, sokTur, sokNotater, tipsHtml, stiFarge, GRADERING, IKKE_GRADERT, vaerUrl, vaerKode, vindFra, vaerOppsummering, lokalTidOslo,
+} from './data.js?v=0.7.0';
+import { lesJson, oppdaterJson, sjekkNokkel } from './github.js?v=0.7.0';
 
 const $ = (id) => document.getElementById(id);
 const NOKKEL = 'fiskelykke.nokkel';
@@ -16,7 +16,7 @@ $('versionTop').textContent = 'v' + VERSION;
 $('reglerLenke').href = REGLER_URL;
 $('reglerLenkeInfo').href = REGLER_URL;
 
-const tilstand = { vann: [], meta: null, notater: [], lenker: {}, valgt: null, art: '', sok: '', bareNotater: false };
+const tilstand = { tips: {}, vann: [], meta: null, notater: [], lenker: {}, valgt: null, art: '', sok: '', bareNotater: false };
 
 function lesNokkel() { try { return localStorage.getItem(NOKKEL) || ''; } catch { return ''; } }
 function settNokkel(v) { try { v ? localStorage.setItem(NOKKEL, v) : localStorage.removeItem(NOKKEL); } catch { /* privat modus */ } }
@@ -122,7 +122,10 @@ function visArk(p) {
     ? arter.map((a) => {
       const r = ARTSREGLER[a.art];
       const merke = r ? `<em class="merke ${r.fredet ? 'fredet' : 'regel'}" title="${esc(r.tekst)}">${esc(r.kort)}</em>` : '';
-      return `<li class="${r?.fredet ? 'fredet' : ''}"><div><b>${esc(a.art)}</b>${merke}</div><span>${funnTekst(a.n)} · ${esc(aarSpenn(a.fra, a.til))}</span></li>`;
+      const rad = `<div><b>${esc(a.art)}</b>${merke}</div><span>${funnTekst(a.n)} · ${esc(aarSpenn(a.fra, a.til))}</span>`;
+      const tips = r ? '' : tipsHtml(tilstand.tips[a.art]);
+      if (!tips) return `<li class="${r?.fredet ? 'fredet' : ''}">${rad}</li>`;
+      return `<li class="med-tips"><details><summary>${rad}<i class="tips-pil" aria-hidden="true">Tips ▾</i></summary><div class="tips">${tips}</div></details></li>`;
     }).join('')
     : '<li class="ingen">Ingen fiskefunn registrert. Det betyr ikke at vannet er fisketomt, bare at ingen har rapportert fisk herfra.</li>';
   const kilder = (p.kilder || []).map((k) => tilstand.meta?.kilder?.[k]).filter(Boolean);
@@ -496,7 +499,8 @@ async function hent(sti) {
 
 async function start() {
   visEier();
-  const [vann, notater, lenker] = await Promise.allSettled([hent('data/vann.geojson'), hent('data/notater.json'), hent('data/inatur.json')]);
+  const [vann, notater, lenker, tips] = await Promise.allSettled([hent('data/vann.geojson'), hent('data/notater.json'), hent('data/inatur.json'), hent(`data/tips.json?v=${VERSION}`)]);
+  if (tips.status === 'fulfilled') tilstand.tips = tips.value;
   if (notater.status === 'fulfilled') tilstand.notater = notater.value.notater || [];
   if (lenker.status === 'fulfilled') tilstand.lenker = lenker.value.lenker || {};
   if (vann.status !== 'fulfilled') {

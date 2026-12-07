@@ -247,3 +247,26 @@ test('søk: vann, steder, turmål og notater', async () => {
   assert.equal(u.searchParams.get('sok'), 'Kjevik');
   assert.equal(u.searchParams.get('utkoordsys'), '4258');
 });
+
+test('fisketips: alle arter i tips.json har gyldig innhold, ål og laks har ingen', async () => {
+  const { tipsHtml } = await import('../js/data.js');
+  const { readFileSync } = await import('node:fs');
+  const tips = JSON.parse(readFileSync(new URL('../data/tips.json', import.meta.url), 'utf8'));
+  const arter = Object.keys(tips).filter((k) => !k.startsWith('_'));
+  assert.deepEqual(arter.sort(), ['Abbor', 'Bekkerøye', 'Gjedde', 'Karuss', 'Mort', 'Regnbueørret', 'Røye', 'Sik', 'Ørret'].sort());
+  assert.equal(tips['Ål'], undefined);
+  assert.equal(tips['Laks'], undefined);
+  for (const a of ['Ørret', 'Abbor']) {
+    assert.equal(tips[a].niva, 'detaljert');
+    for (const k of ['hvor', 'aar', 'dogn', 'agn', 'utstyr']) assert.ok(tips[a][k]?.length >= 2, `${a}.${k}`);
+    const h = tipsHtml(tips[a]);
+    assert.match(h, /<h4>Hvor i vannet<\/h4>/);
+    assert.match(h, /<h4>Agn og sluk<\/h4>/);
+  }
+  for (const a of arter.filter((x) => tips[x].niva === 'generell')) {
+    assert.ok(tips[a].beskrivelse && tips[a].tips.length >= 2, a);
+  }
+  assert.match(tipsHtml(tips.Gjedde), /stålfortom/);
+  assert.equal(tipsHtml(undefined), '');
+  assert.match(tipsHtml({ niva: 'generell', beskrivelse: '<x>', tips: [] }), /&lt;x&gt;/);
+});

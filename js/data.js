@@ -386,3 +386,17 @@ export function sokNotater(notater, sok, maks = 6) {
     .sort((a, b) => String(b.dato || '').localeCompare(String(a.dato || '')))
     .slice(0, maks);
 }
+
+/* ---------- Fisketips ---------- */
+const TIPS_DELER = [['hvor', 'Hvor i vannet'], ['aar', 'Når på året'], ['dogn', 'Når på døgnet'], ['agn', 'Agn og sluk'], ['utstyr', 'Utstyr'], ['ekstra', 'Lurt å vite']];
+
+/** HTML for tipsene til én art (alt escapet). Tom streng hvis arten ikke har tips. */
+export function tipsHtml(t) {
+  if (!t) return '';
+  const liste = (a) => `<ul>${(a || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (t.niva === 'detaljert') {
+    return TIPS_DELER.filter(([k]) => t[k]?.length).map(([k, tittel]) => `<h4>${tittel}</h4>${liste(t[k])}`).join('')
+      + '<p class="tips-merk">Generelle tips. Sjekk alltid reglene på fiskekortet.</p>';
+  }
+  return `<p>${esc(t.beskrivelse || '')}</p>${liste(t.tips)}<p class="tips-merk">Generelle tips. Sjekk alltid reglene på fiskekortet.</p>`;
+}

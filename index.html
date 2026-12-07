@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=0.6.0">
+  <link rel="stylesheet" href="css/app.css?v=0.7.0">
 </head>
 <body>
   <header class="topbar">
@@ -99,7 +99,7 @@
       <div class="ai-head"><h2 id="aiTitle">Om Fiskelykke</h2><button type="button" class="ai-close" id="aiClose" aria-label="Lukk">✕</button></div>
       <h3>Slik bruker du appen</h3>
       <ul>
-        <li>Trykk på et vann for å se registrerte fiskearter, fiskekort og notater.</li>
+        <li>Trykk på et vann for å se registrerte fiskearter, fiskekort og notater. Arter med <b>Tips ▾</b> har fisketips: hvor, når og hva du bør fiske med.</li>
         <li>Utzoomet vises vann med fiskefunn som blå prikker. Zoomer du inn, får de et fiskemerke med antall arter. Gul kant betyr notat.</li>
         <li><b>Alle arter</b> viser bare vann der arten er registrert. <b>Notater</b> viser bare vann med notater.</li>
         <li>Søket finner vann (navn eller kommune), stedsnavn fra Kartverket (gårder, fjell, bekker …), navngitte turmål og stier, og ord i notatene. Trykk på et treff for å gå dit, eller Enter for det første. Siktet nederst viser hvor du er.</li>
@@ -111,6 +111,7 @@
       <h3>Fiskeregler</h3>
       <ul>
         <li>Fiske i ferskvann krever som regel fiskekort fra den som eier fisket. Sjekk reglene på fiskekortet for vannet.</li>
+        <li>Under 16 år fisker gratis i ferskvann, unntatt etter laks og sjøørret.</li>
         <li>Levende fisk som agn er forbudt.</li>
         <li>Ål er fredet: alt fiske etter ål er forbudt.</li>
         <li>Laks og sjøørret har egne regler.</li>
@@ -137,6 +138,7 @@
       </details>
       <h3>Versjoner</h3>
       <div class="ai-vlog">
+        <b>v0.7.0</b><span>Fisketips per art: detaljerte for ørret og abbor, generelle for gjedde, røye, bekkerøye, regnbueørret, sik, mort og karuss. Regel om at under 16 år fisker gratis.</span>
         <b>v0.6.0</b><span>Søket finner også stedsnavn (Kartverket), navngitte turmål og stier, og ord i notatene. Treffene vises i en liste.</span>
         <b>v0.5.1</b><span>Regelboksen vises bare på vann med ål eller laks. Generelle fiskeregler står her i info-vinduet.</span>
         <b>v0.5.0</b><span>Turstier er av som standard og ligger sist i raden. Slått på får de farge etter gradering. Fiskeregler om ål og laks vises bare på vann der arten er registrert.</span>
@@ -154,7 +156,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=0.6.0"></script>
+  <script type="module" src="js/app.js?v=0.7.0"></script>
   <script>
 /* Info-vindu: (i) åpner, ✕, klikk utenfor eller Esc lukker */
 (function(){

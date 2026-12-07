@@ -1,6 +1,6 @@
 # Fiskelykke
 Kart over fiskevann rundt Kristiansand med registrerte fiskearter (GBIF: Artskart/NINA), iNatur-lenker og notater.
-Filer: `index.html`, `css/app.css`, `js/*.js` (ES-moduler), `data/` (vann.geojson bygges av Action; notater.json og inatur.json skrives fra appen), `tools/build_data.py`, `tools/build_tur.py` (turmål/stier → data/tur.geojson), `.github/workflows/data.yml`.
+Filer: `index.html`, `css/app.css`, `js/*.js` (ES-moduler), `data/` (vann.geojson og tur.geojson bygges av Action; notater.json og inatur.json skrives fra appen; tips.json er fisketips skrevet for hånd), `tools/build_data.py`, `tools/build_tur.py` (turmål/stier → data/tur.geojson), `.github/workflows/data.yml`.
 Nettside: https://kilemann.github.io/Fiskelykke/
 
 ## Regler for alt arbeid i dette repoet

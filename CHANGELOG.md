@@ -1,5 +1,10 @@
 # Endringslogg – Fiskelykke
 
+## [0.7.0] – 2026-12-07
+- Fisketips per art i artslista («Tips ▾»). Ørret og abbor har detaljerte tips: hvor i vannet, når på året, når på døgnet, agn og sluk, utstyr og lurt å vite. Gjedde, røye, bekkerøye, regnbueørret, sik, mort og karuss har en beskrivelse og noen tips.
+- Tipsene ligger i `data/tips.json` og kan redigeres der. Ål (fredet) og laks (egne regler) har ingen tips.
+- Fiskeregler under (i): under 16 år fisker gratis i ferskvann, unntatt etter laks og sjøørret.
+
 ## [0.6.0] – 2026-12-07
 - Utvidet søk med treffliste gruppert som Vann, Steder, Turmål og stier, Notater. Trykk på et treff for å gå dit, Enter velger det første.
 - Steder: Kartverkets stedsnavn-API (api.kartverket.no/stedsnavn/v1), bare treff innenfor området. Hentes etter 3 tegn, med pause mens du skriver.
